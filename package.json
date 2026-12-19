@@ -1,0 +1,35 @@
+{
+  "name": "pandit-platform",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Premium bilingual Pandit Ji website, puja booking platform and admin CMS",
+  "workspaces": [
+    "shared",
+    "backend",
+    "frontend"
+  ],
+  "scripts": {
+    "build:shared": "npm run build -w @pandit/shared",
+    "build": "npm run build:shared && npm run build -w @pandit/backend && npm run build -w @pandit/frontend",
+    "dev:backend": "npm run dev -w @pandit/backend",
+    "dev:frontend": "npm run dev -w @pandit/frontend",
+    "dev": "npm run build:shared && concurrently -n backend,frontend -c blue,magenta \"npm run dev:backend\" \"npm run dev:frontend\"",
+    "lint": "npm run lint -w @pandit/backend && npm run lint -w @pandit/frontend",
+    "typecheck": "npm run typecheck -w @pandit/shared && npm run typecheck -w @pandit/backend && npm run typecheck -w @pandit/frontend",
+    "test": "npm run test -w @pandit/backend && npm run test -w @pandit/frontend",
+    "test:e2e": "npm run test:e2e -w @pandit/frontend",
+    "seed": "npm run seed -w @pandit/backend"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "allowScripts": {
+    "esbuild@0.28.2": true,
+    "esbuild@0.21.5": true,
+    "sharp@0.33.5": true,
+    "fsevents@2.3.3": true
+  }
+}
