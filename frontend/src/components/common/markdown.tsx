@@ -51,7 +51,11 @@ export function Markdown({ content, className = 'prose-sacred' }: { content: str
       const level = heading[1]?.length ?? 1;
       const text = heading[2] ?? '';
       const Tag = (`h${Math.min(4, level + 1)}` as unknown) as 'h2';
-      blocks.push(<Tag key={`h-${blocks.length}`}>{inline(text)}</Tag>);
+      blocks.push(
+        <Tag key={`h-${blocks.length}`} id={headingId(text)}>
+          {inline(text)}
+        </Tag>,
+      );
       continue;
     }
 
@@ -96,6 +100,13 @@ export function Markdown({ content, className = 'prose-sacred' }: { content: str
   }
 
   return <div className={className}>{blocks}</div>;
+}
+
+export function headingId(text: string): string {
+  return text
+    .toLowerCase()
+    .replace(/[^a-z0-9\u0900-\u097F]+/g, '-')
+    .replace(/^-+|-+$/g, '');
 }
 
 function inline(text: string): ReactNode[] {

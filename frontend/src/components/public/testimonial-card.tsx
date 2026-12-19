@@ -16,7 +16,7 @@ export function TestimonialCard({ testimonial, locale }: { testimonial: Testimon
         ))}
       </div>
       <blockquote className="mt-4 flex-1 text-sm leading-7 text-foreground/85">
-        “{localized(testimonial.message, locale)}”
+        “{localized(testimonial.message, locale) || testimonial.message.hi || testimonial.message.en}”
       </blockquote>
       <figcaption className="mt-5 flex items-end justify-between gap-3 border-t border-border/70 pt-4">
         <div>

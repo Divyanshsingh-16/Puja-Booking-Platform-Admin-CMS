@@ -360,7 +360,34 @@
     "stay": "Where to stay",
     "dressCode": "Dress code & etiquette",
     "placeholder": "This section will be completed with verified information from the temple authorities and Pandit Ji.",
-    "mapPlaceholder": "Google Maps will appear here once the location is configured."
+    "mapPlaceholder": "Google Maps will appear here once the location is configured.",
+    "intro": "Trimbakeshwar is home to one of the twelve Jyotirlingas of Lord Shiva, situated in Trimbakeshwar, Nashik district, Maharashtra. The Godavari river originates near the town at the Brahmagiri hills.",
+    "historyBody": "The temple town is one of the most significant pilgrimage sites for Lord Shiva. The temple's distinctive three-faced linga represents Brahma, Vishnu and Shiva. Detailed history will be reviewed with the temple authorities before publication.",
+    "locationBody": "Trimbakeshwar is in Nashik district, Maharashtra, connected by road to Nashik city. Exact distances and travel times should be confirmed with your transport provider.",
+    "air": "The nearest major airport is Mumbai. Nashik also has a regional airport - confirm current flight schedules before booking.",
+    "rail": "Nashik Road is the nearest major railway station. From there, take a bus or taxi towards Trimbakeshwar.",
+    "road": "Regular Maharashtra State Road Transport Corporation buses and private taxis connect Nashik with Trimbakeshwar.",
+    "nearby": "Nashik Road railway station, the Trimbakeshwar bus stand, and taxi services from Nashik city.",
+    "stayBody": "Dharamshalas, guesthouses and hotels operate in Trimbakeshwar and Nashik. This website does not guarantee or affiliate with any accommodation unless explicitly stated.",
+    "etiquetteBody": "Shoes are removed before entering temples. Please follow the temple's posted rules, avoid photography where restricted, and dress modestly.",
+    "verifyNote": "Temple procedures, timings and travel details can change. Please confirm with the temple authorities before your visit."
+  },
+  "about": {
+    "title": "About Pandit Ji",
+    "subtitle": "Traditional Vedic rituals, personal guidance and care for every devotee family.",
+    "profileTitle": "A life in service of tradition",
+    "bio": [
+      "Pandit Ji performs traditional Hindu pujas and ceremonies in Trimbakeshwar, guiding devotee families through vidhi, mantra and preparation.",
+      "Detailed biographical information, Vedic education, temple affiliation and verified credentials will be published on this page once provided by the client. No unverified claims are shown."
+    ],
+    "pendingTitle": "Verified credentials pending",
+    "pendingBody": "Qualifications, years of experience, authorised status and temple affiliation are shown only after the business owner supplies verified information.",
+    "specializationsTitle": "Specializations",
+    "videoTitle": "Video introduction",
+    "videoPlaceholder": "A video introduction will be added when provided.",
+    "galleryTitle": "Photographs",
+    "galleryPlaceholder": "Photographs of Pandit Ji and the puja will be added when provided.",
+    "contactCta": "Speak with Pandit Ji"
   },
   "contact": {
     "title": "Contact Us",
@@ -405,7 +432,13 @@
     "passwordHint": "At least 8 characters with upper, lower case and a number.",
     "resetSent": "If the account exists, a reset email has been sent.",
     "resetDone": "Password updated. Please sign in.",
-    "mismatch": "Passwords do not match."
+    "mismatch": "Passwords do not match.",
+    "errors": {
+      "email": "Enter a valid email address",
+      "password": "Password must be at least 8 characters",
+      "required": "This field is required",
+      "mismatch": "Passwords do not match"
+    }
   },
   "account": {
     "title": "My Account",

@@ -99,7 +99,7 @@ export const submitTestimonialSchema = z.object({
   name: z.string().trim().min(2).max(120),
   location: z.string().trim().max(120).optional(),
   rating: z.coerce.number().int().min(1).max(5),
-  message: bilingualRequiredSchema,
+  message: z.string().trim().min(10).max(2000),
   locale: z.enum(['en', 'hi']).optional(),
   bookingId: z.string().trim().max(40).optional(),
 });

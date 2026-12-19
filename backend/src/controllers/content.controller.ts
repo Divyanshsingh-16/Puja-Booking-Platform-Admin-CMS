@@ -133,7 +133,7 @@ export const submitTestimonial = asyncHandler(async (req: Request, res: Response
     name: string;
     location?: string;
     rating: number;
-    message: { en: string; hi: string };
+    message: string;
     locale?: 'en' | 'hi';
     bookingId?: string;
   };
@@ -152,7 +152,8 @@ export const submitTestimonial = asyncHandler(async (req: Request, res: Response
     name: body.name,
     location: body.location ?? '',
     rating: body.rating,
-    message: body.message,
+    // Stored in the language the devotee wrote it in - never auto-translated.
+    message: body.locale === 'hi' ? { en: '', hi: body.message } : { en: body.message, hi: '' },
     locale: body.locale ?? 'en',
     booking: bookingId,
     isVerified,
