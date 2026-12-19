@@ -7,6 +7,9 @@ process.env.JWT_REFRESH_SECRET = 'test-refresh-secret-0123456789abcdef';
 import mongoose from 'mongoose';
 import { afterAll, beforeAll, beforeEach } from 'vitest';
 
+// Prevent background auto-index creation racing with syncIndexes below.
+mongoose.set('autoIndex', false);
+
 beforeAll(async () => {
   await mongoose.connect(process.env.MONGODB_URI as string, { serverSelectionTimeoutMS: 10_000 });
   await mongoose.connection.dropDatabase();

@@ -9,7 +9,7 @@ import { baseSchemaOptions, bilingualSchema, softDeleteFields } from './common';
  */
 const muhuratDateSchema = new Schema(
   {
-    date: { type: Date, required: true, unique: true, index: true },
+    date: { type: Date, required: true },
     tithi: { type: bilingualSchema, default: () => ({ en: '', hi: '' }) },
     nakshatra: { type: bilingualSchema, default: () => ({ en: '', hi: '' }) },
     muhuratStart: { type: String, default: '' },
@@ -30,5 +30,7 @@ const muhuratDateSchema = new Schema(
 );
 
 muhuratDateSchema.index({ isPublished: 1, date: 1 });
+// Soft-deleted dates must not block re-creating the same calendar date.
+muhuratDateSchema.index({ date: 1 }, { unique: true, partialFilterExpression: { isDeleted: false } });
 
 export const MuhuratDate = model('MuhuratDate', muhuratDateSchema);

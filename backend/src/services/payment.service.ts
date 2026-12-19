@@ -38,10 +38,7 @@ export async function createPaymentOrder(input: CreateOrderInput) {
   if (booking.paymentStatus === 'paid') throw ApiError.conflict('This booking is already fully paid', 'ALREADY_PAID');
 
   const outstandingAdvance = Math.max(0, booking.amount.advanceAmount - booking.amount.paidAmount);
-  const amount =
-    input.mode === 'full'
-      ? booking.amount.balanceAmount
-      : Math.min(outstandingAdvance > 0 ? outstandingAdvance : booking.amount.balanceAmount, booking.amount.balanceAmount);
+  const amount = input.mode === 'full' ? booking.amount.balanceAmount : outstandingAdvance;
 
   if (amount <= 0) throw ApiError.conflict('Nothing is left to pay for this booking', 'NOTHING_DUE');
 
