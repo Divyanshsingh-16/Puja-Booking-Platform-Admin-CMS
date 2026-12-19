@@ -9,7 +9,6 @@ export const baseSchemaOptions = {
     versionKey: false,
     transform: (_doc: unknown, ret: Record<string, unknown>) => {
       ret.id = String(ret._id);
-      delete ret._id;
       for (const field of SENSITIVE_FIELDS) delete ret[field];
       return ret;
     },
