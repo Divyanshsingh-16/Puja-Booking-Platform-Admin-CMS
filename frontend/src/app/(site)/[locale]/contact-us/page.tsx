@@ -49,7 +49,7 @@ export default async function ContactPage({ params }: Props) {
 
         <aside className="space-y-4">
           <div className="rounded-lg border border-gold/35 bg-card p-5">
-            <h2 className="font-serif text-xl font-semibold">{t('contact')}</h2>
+            <h2 className="font-serif text-xl font-semibold">{t('details')}</h2>
             <ul className="mt-4 space-y-4 text-sm">
               <li className="flex items-start gap-3">
                 <Phone className="mt-0.5 h-4 w-4 shrink-0 text-gold" />

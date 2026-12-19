@@ -393,6 +393,7 @@
   "contact": {
     "title": "Contact Us",
     "subtitle": "We are happy to help with puja selection, dates and travel questions.",
+    "details": "Contact details",
     "formTitle": "Send a message",
     "name": "Your name",
     "email": "Email",

@@ -5,7 +5,7 @@ import messages from '../../messages/en.json';
 
 export function renderWithIntl(ui: ReactElement): RenderResult {
   return render(
-    <NextIntlClientProvider locale="en" messages={messages}>
+    <NextIntlClientProvider locale="en" messages={messages as never}>
       {ui}
     </NextIntlClientProvider>,
   );
