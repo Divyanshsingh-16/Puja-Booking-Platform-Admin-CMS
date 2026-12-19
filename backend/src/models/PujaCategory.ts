@@ -4,7 +4,6 @@ import {
   bilingualRequiredSchema,
   bilingualSchema,
   mediaSchema,
-  seoSchema,
   SLUG_PATTERN,
   softDeleteFields,
 } from './common';

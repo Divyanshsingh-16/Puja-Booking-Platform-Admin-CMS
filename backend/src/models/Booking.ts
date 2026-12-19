@@ -64,6 +64,7 @@ const bookingSchema = new Schema(
       status: { type: String, enum: ['none', 'pending', 'approved', 'rejected'], default: 'none' },
     },
     source: { type: String, enum: ['website', 'admin', 'phone'], default: 'website' },
+    capacityReleased: { type: Boolean, default: false },
     ...softDeleteFields,
   },
   baseSchemaOptions,
