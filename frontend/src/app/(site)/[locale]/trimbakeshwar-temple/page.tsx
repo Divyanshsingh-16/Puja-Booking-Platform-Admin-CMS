@@ -4,7 +4,6 @@ import { getTranslations } from 'next-intl/server';
 import { Button } from '@/components/ui/button';
 import { PageHero } from '@/components/common/page-hero';
 import { serverApi } from '@/lib/server-api';
-import { localized } from '@/lib/utils';
 import type { PublicSettings } from '@/types/api';
 
 type Props = { params: Promise<{ locale: string }> };
@@ -21,8 +20,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   };
 }
 
-export default async function TempleGuidePage({ params }: Props) {
-  const { locale } = await params;
+export default async function TempleGuidePage() {
   const [t, tn, tm, settings] = await Promise.all([
     getTranslations('temple'),
     getTranslations('nav'),

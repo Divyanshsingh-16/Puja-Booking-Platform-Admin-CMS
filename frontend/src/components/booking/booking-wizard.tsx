@@ -10,7 +10,6 @@ import { toast } from 'sonner';
 import {
   ArrowLeft,
   ArrowRight,
-  CalendarDays,
   CheckCircle2,
   Clock,
   CreditCard,
@@ -20,7 +19,6 @@ import {
   MessageCircle,
   Search,
   ShieldCheck,
-  Sparkles,
   TriangleAlert,
 } from 'lucide-react';
 import { Link } from '@/i18n/navigation';
