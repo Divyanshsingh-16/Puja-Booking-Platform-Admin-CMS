@@ -123,6 +123,15 @@ export const listAuditLogs = asyncHandler(async (req: Request, res: Response) =>
   if (typeof req.query.actor === 'string' && req.query.actor) {
     filter.actorEmail = { $regex: req.query.actor.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), $options: 'i' };
   }
+  if (typeof req.query.search === 'string' && req.query.search.trim()) {
+    const safe = req.query.search.trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    filter.$or = [
+      { actorEmail: { $regex: safe, $options: 'i' } },
+      { action: { $regex: safe, $options: 'i' } },
+      { resource: { $regex: safe, $options: 'i' } },
+      { resourceId: { $regex: safe, $options: 'i' } },
+    ];
+  }
   const [items, total] = await Promise.all([
     AuditLog.find(filter).sort({ createdAt: -1 }).skip(skip).limit(limit).lean(),
     AuditLog.countDocuments(filter),
