@@ -194,6 +194,10 @@ export const getPublicSettings = asyncHandler(async (_req: Request, res: Respons
       cancellationPolicy: settings?.booking?.cancellationPolicy ?? { en: '', hi: '' },
       maxDevoteesPerBooking: settings?.booking?.maxDevoteesPerBooking ?? 20,
     },
+    analytics: {
+      googleAnalyticsId: settings?.analytics?.googleAnalyticsId ?? '',
+      searchConsoleVerification: settings?.analytics?.searchConsoleVerification ?? '',
+    },
     integrations: {
       payments: isPaymentsConfigured(),
       email: isEmailConfigured(),

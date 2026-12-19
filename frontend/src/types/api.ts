@@ -105,6 +105,7 @@ export interface PublicSettings {
     cancellationPolicy: Bilingual;
     maxDevoteesPerBooking: number;
   };
+  analytics: { googleAnalyticsId: string; searchConsoleVerification: string };
   integrations: { payments: boolean; email: boolean; whatsapp: boolean };
 }
 

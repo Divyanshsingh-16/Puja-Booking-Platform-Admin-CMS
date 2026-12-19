@@ -66,7 +66,11 @@ export const updateSettingsSchema = z
       .optional(),
     analytics: z
       .object({
-        googleAnalyticsId: z.string().max(60).optional(),
+        googleAnalyticsId: z
+          .string()
+          .max(60)
+          .regex(/^(G-[A-Z0-9]+)?$/, 'Use a GA4 measurement ID like G-XXXXXXX')
+          .optional(),
         searchConsoleVerification: z.string().max(300).optional(),
       })
       .partial()

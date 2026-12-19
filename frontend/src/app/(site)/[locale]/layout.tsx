@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import Script from 'next/script';
 import { notFound } from 'next/navigation';
 import { NextIntlClientProvider } from 'next-intl';
 import { getMessages, getTranslations, setRequestLocale } from 'next-intl/server';
@@ -24,6 +25,7 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: 'meta' });
+  const settings = await serverApi<PublicSettings>('/settings/public');
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3000';
   return {
     metadataBase: new URL(siteUrl),
@@ -42,6 +44,9 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
     },
     twitter: { card: 'summary_large_image', title: t('defaultTitle'), description: t('defaultDescription') },
     robots: { index: true, follow: true },
+    ...(settings?.analytics?.searchConsoleVerification
+      ? { verification: { google: settings.analytics.searchConsoleVerification } }
+      : {}),
   };
 }
 
@@ -75,6 +80,17 @@ export default async function LocaleLayout({ children, params }: Props) {
   return (
     <html lang={locale} className={fontVariables} suppressHydrationWarning>
       <body className="flex min-h-screen flex-col">
+        {settings?.analytics?.googleAnalyticsId ? (
+          <>
+            <Script
+              src={`https://www.googletagmanager.com/gtag/js?id=${settings.analytics.googleAnalyticsId}`}
+              strategy="afterInteractive"
+            />
+            <Script id="ga4-init" strategy="afterInteractive">
+              {`window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config',${JSON.stringify(settings.analytics.googleAnalyticsId)});`}
+            </Script>
+          </>
+        ) : null}
         <NextIntlClientProvider messages={messages}>
           <Providers>
             <AnnouncementBar announcement={settings?.announcement} />
