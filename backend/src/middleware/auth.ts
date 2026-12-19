@@ -39,39 +39,51 @@ function permissionsForRole(role: string): AuthUser['permissions'] {
   return permissions ? [...permissions] : [];
 }
 
+async function resolveAuthUser(req: Request): Promise<AuthUser | null> {
+  const header = req.headers.authorization;
+  if (!header?.startsWith('Bearer ')) return null;
+  const token = header.slice('Bearer '.length);
+  let payload: jwt.JwtPayload;
+  try {
+    payload = jwt.verify(token, env.JWT_ACCESS_SECRET) as jwt.JwtPayload;
+  } catch {
+    return null;
+  }
+  if (payload.type !== 'access' || typeof payload.sub !== 'string') return null;
+  const user = await User.findById(payload.sub).select('_id email name role status').lean();
+  if (!user || user.status !== 'active') return null;
+  return {
+    id: String(user._id),
+    email: user.email,
+    name: user.name,
+    role: user.role as AuthUser['role'],
+    permissions: permissionsForRole(user.role),
+  };
+}
+
 export const protect: RequestHandler = (req, _res, next) => {
   const header = req.headers.authorization;
   if (!header?.startsWith('Bearer ')) {
     next(ApiError.unauthorized());
     return;
   }
-  const token = header.slice('Bearer '.length);
-  let payload: jwt.JwtPayload;
-  try {
-    payload = jwt.verify(token, env.JWT_ACCESS_SECRET) as jwt.JwtPayload;
-  } catch {
-    next(ApiError.unauthorized('Invalid or expired access token', 'TOKEN_INVALID'));
-    return;
-  }
-  if (payload.type !== 'access' || typeof payload.sub !== 'string') {
-    next(ApiError.unauthorized('Invalid access token'));
-    return;
-  }
-  User.findById(payload.sub)
-    .select('_id email name role status')
-    .lean()
+  resolveAuthUser(req)
     .then((user) => {
-      if (!user || user.status !== 'active') {
-        next(ApiError.unauthorized('Account is not active'));
+      if (!user) {
+        next(ApiError.unauthorized('Invalid or expired access token', 'TOKEN_INVALID'));
         return;
       }
-      req.user = {
-        id: String(user._id),
-        email: user.email,
-        name: user.name,
-        role: user.role as AuthUser['role'],
-        permissions: permissionsForRole(user.role),
-      };
+      req.user = user;
+      next();
+    })
+    .catch(next);
+};
+
+/** Attaches the user when a valid bearer token is present, but never rejects. */
+export const optionalAuth: RequestHandler = (req, _res, next) => {
+  resolveAuthUser(req)
+    .then((user) => {
+      if (user) req.user = user;
       next();
     })
     .catch(next);
