@@ -25,7 +25,17 @@ export function formatCurrency(amount: number): string {
 }
 
 export function formatDate(input: string | Date, locale: string, pattern = 'd MMM yyyy'): string {
-  const date = typeof input === 'string' ? parseISO(input) : input;
+  let date: Date;
+  if (typeof input === 'string') {
+    // Calendar dates are plain YYYY-MM-DD concepts: build a local date so the
+    // displayed day never shifts because of the viewer's timezone offset.
+    const dateOnly = /^(\d{4})-(\d{2})-(\d{2})$/.exec(input);
+    date = dateOnly
+      ? new Date(Number(dateOnly[1]), Number(dateOnly[2]) - 1, Number(dateOnly[3]))
+      : parseISO(input);
+  } else {
+    date = input;
+  }
   if (Number.isNaN(date.getTime())) return '—';
   return format(date, pattern, { locale: locale === 'hi' ? hiLocale : enUS });
 }

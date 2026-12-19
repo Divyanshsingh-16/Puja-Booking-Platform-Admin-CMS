@@ -134,6 +134,7 @@ export interface Devotee {
 }
 
 export interface PublicBooking {
+  id: string;
   bookingId: string;
   status: string;
   paymentStatus: string;

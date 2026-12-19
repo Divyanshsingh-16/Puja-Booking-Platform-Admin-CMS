@@ -103,7 +103,7 @@ export function mapDay(muhurat: MuhuratLike, slots: SlotLike[]): CalendarDay {
 
   return {
     id: String(muhurat._id),
-    date: toDayStart(muhurat.date).toISOString(),
+    date: toDayStart(muhurat.date).toISOString().slice(0, 10),
     tithi: bilingual(muhurat.tithi),
     nakshatra: bilingual(muhurat.nakshatra),
     festival: bilingual(muhurat.festival),
