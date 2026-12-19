@@ -1,0 +1,237 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    /* Light - ivory, cream, maroon, saffron, antique gold */
+    --background: 36 100% 97%;
+    --foreground: 22 21% 15%;
+    --card: 0 0% 100%;
+    --card-foreground: 22 21% 15%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 22 21% 15%;
+    --primary: 5 57% 36%;
+    --primary-foreground: 36 100% 97%;
+    --secondary: 37 61% 89%;
+    --secondary-foreground: 22 21% 15%;
+    --muted: 37 55% 94%;
+    --muted-foreground: 25 20% 38%;
+    --accent: 40 47% 52%;
+    --accent-foreground: 22 21% 15%;
+    --destructive: 0 72% 45%;
+    --destructive-foreground: 36 100% 97%;
+    --border: 37 38% 84%;
+    --input: 37 38% 84%;
+    --ring: 40 47% 52%;
+    --gold: 40 47% 52%;
+    --saffron: 27 71% 50%;
+    --maroon: 5 57% 36%;
+    --surface: 37 45% 94%;
+    --radius: 0.5rem;
+  }
+
+  .dark {
+    /* Dark - temple night palette */
+    --background: 24 18% 8%;
+    --foreground: 32 63% 92%;
+    --card: 23 24% 12%;
+    --card-foreground: 32 63% 92%;
+    --popover: 20 28% 18%;
+    --popover-foreground: 32 63% 92%;
+    --primary: 41 71% 62%;
+    --primary-foreground: 24 18% 8%;
+    --secondary: 20 28% 18%;
+    --secondary-foreground: 32 63% 92%;
+    --muted: 23 22% 15%;
+    --muted-foreground: 28 18% 66%;
+    --accent: 41 71% 62%;
+    --accent-foreground: 24 18% 8%;
+    --destructive: 0 62% 50%;
+    --destructive-foreground: 32 63% 92%;
+    --border: 24 20% 22%;
+    --input: 24 20% 22%;
+    --ring: 41 71% 62%;
+    --gold: 41 71% 62%;
+    --saffron: 27 75% 58%;
+    --maroon: 5 50% 40%;
+    --surface: 23 24% 12%;
+  }
+
+  * {
+    @apply border-border;
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply bg-background font-sans text-foreground antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5 {
+    @apply font-serif;
+    letter-spacing: -0.01em;
+  }
+
+  /* Hindi typography uses Devanagari-specific families. */
+  [lang='hi'] body,
+  .lang-hi body {
+    @apply font-hindi-sans;
+  }
+  [lang='hi'] h1,
+  [lang='hi'] h2,
+  [lang='hi'] h3,
+  [lang='hi'] h4,
+  [lang='hi'] h5 {
+    @apply font-hindi-serif;
+    letter-spacing: 0;
+  }
+
+  ::selection {
+    background: hsl(var(--gold) / 0.3);
+  }
+
+  :focus-visible {
+    outline: 2px solid hsl(var(--ring));
+    outline-offset: 2px;
+  }
+}
+
+@layer components {
+  .container-page {
+    @apply mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8;
+  }
+
+  .section-pad {
+    @apply py-14 md:py-20 lg:py-24;
+  }
+
+  .eyebrow {
+    @apply text-[11px] font-semibold uppercase tracking-[0.28em] text-gold;
+  }
+
+  .gold-rule {
+    @apply relative mx-auto my-5 flex h-px w-full max-w-xs items-center justify-center bg-gold/40;
+  }
+
+  .gold-rule::before,
+  .gold-rule::after {
+    content: '';
+    @apply absolute h-1.5 w-1.5 rotate-45 border border-gold/70 bg-background;
+  }
+
+  .gold-rule::before {
+    left: calc(50% - 4px);
+  }
+
+  .gold-rule::after {
+    display: none;
+  }
+
+  .mandala-bg {
+    background-image:
+      radial-gradient(circle at center, hsl(var(--gold) / 0.10) 0 1.5px, transparent 1.5px 22px),
+      radial-gradient(circle at center, hsl(var(--gold) / 0.06) 0 1px, transparent 1px 14px),
+      radial-gradient(circle at center, transparent 0 34%, hsl(var(--gold) / 0.07) 34.2% 34.5%, transparent 34.7%),
+      radial-gradient(circle at center, transparent 0 46%, hsl(var(--gold) / 0.05) 46.2% 46.4%, transparent 46.6%);
+    background-size: 220px 220px, 120px 120px, 100% 100%, 100% 100%;
+  }
+
+  .temple-frame {
+    @apply relative border border-gold/35;
+    box-shadow:
+      inset 0 0 0 4px hsl(var(--background)),
+      inset 0 0 0 5px hsl(var(--gold) / 0.22);
+  }
+
+  .temple-corner {
+    @apply pointer-events-none absolute h-5 w-5 border-gold/60;
+  }
+  .temple-corner-tl {
+    @apply -left-px -top-px border-l border-t;
+  }
+  .temple-corner-tr {
+    @apply -right-px -top-px border-r border-t;
+  }
+  .temple-corner-bl {
+    @apply -bottom-px left-0 border-b border-l;
+  }
+  .temple-corner-br {
+    @apply -bottom-px -right-px border-b border-r;
+  }
+
+  .ornament-divider {
+    @apply flex items-center justify-center gap-3 text-gold;
+  }
+  .ornament-divider::before,
+  .ornament-divider::after {
+    content: '';
+    @apply h-px w-16 bg-gold/40 sm:w-24;
+  }
+
+  .card-lift {
+    @apply transition-all duration-300 hover:-translate-y-1 hover:shadow-lg hover:shadow-foreground/5;
+  }
+
+  .link-underline {
+    @apply relative inline-flex items-center gap-1;
+  }
+  .link-underline::after {
+    content: '';
+    @apply absolute -bottom-0.5 left-0 h-px w-0 bg-current transition-all duration-300;
+  }
+  .link-underline:hover::after {
+    @apply w-full;
+  }
+
+  .prose-sacred {
+    @apply text-[15px] leading-7 text-foreground/85;
+  }
+  .prose-sacred h2 {
+    @apply mb-3 mt-8 text-2xl font-semibold text-foreground;
+  }
+  .prose-sacred h3 {
+    @apply mb-2 mt-6 text-xl font-semibold text-foreground;
+  }
+  .prose-sacred p {
+    @apply mb-4;
+  }
+  .prose-sacred ul {
+    @apply mb-4 list-disc space-y-1 pl-5;
+  }
+  .prose-sacred ol {
+    @apply mb-4 list-decimal space-y-1 pl-5;
+  }
+  .prose-sacred a {
+    @apply text-primary underline underline-offset-2;
+  }
+  .prose-sacred blockquote {
+    @apply my-4 border-l-2 border-gold pl-4 italic text-muted-foreground;
+  }
+}
+
+@layer utilities {
+  .text-balance {
+    text-wrap: balance;
+  }
+  .text-pretty {
+    text-wrap: pretty;
+  }
+  .scrollbar-thin {
+    scrollbar-width: thin;
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+}
