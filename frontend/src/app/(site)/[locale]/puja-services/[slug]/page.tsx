@@ -86,7 +86,7 @@ export default async function PujaDetailPage({ params }: Props) {
 
   const sections = [
     { key: 'purpose', title: t('purpose'), body: significance },
-    { key: 'description', title: tp('title'), body: description },
+    { key: 'description', title: t('aboutPuja'), body: description },
     { key: 'preparation', title: t('preparation'), body: preparation },
   ].filter((section) => section.body);
 
