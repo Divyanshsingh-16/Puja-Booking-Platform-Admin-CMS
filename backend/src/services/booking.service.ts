@@ -464,6 +464,7 @@ export async function applyPaymentToBooking(bookingId: string, amount: number, m
 /** Sanitised booking view for guests and customers - never exposes admin data. */
 export function toPublicBooking(booking: Record<string, unknown>) {
   return {
+    id: String(booking._id),
     bookingId: booking.bookingId,
     status: booking.status,
     paymentStatus: booking.paymentStatus,
