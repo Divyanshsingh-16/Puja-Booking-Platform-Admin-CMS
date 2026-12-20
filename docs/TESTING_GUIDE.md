@@ -22,7 +22,7 @@ cd frontend && npx playwright test
 
 | Suite | Files | Tests | Result |
 | --- | --- | --- | --- |
-| Backend unit + API (Vitest/Supertest) | 8 | 64 | ✅ passing |
+| Backend unit + API (Vitest/Supertest) | 13 | 96 | ✅ passing |
 | Frontend unit (Vitest + React Testing Library) | 4 | 13 | ✅ passing |
 | End-to-end (Playwright, Chromium) | 3 | 12 | ✅ passing |
 | Backend typecheck / lint / build | - | - | ✅ |
@@ -45,7 +45,11 @@ Covered areas:
 - **Muhurat calendar** - create date/slot → public calendar, duplicate date conflict, unpublished hidden, blocked date unavailable, bulk import, permission checks, query validation.
 - **Booking engine** - reservation counters, coupon usage, unsupported puja, unavailable/past dates, slot-full, **concurrent double-booking prevention**, guest lookup isolation, cancellation request history, status transition rules and capacity release, validation errors.
 - **Permissions matrix** - shared role map plus API enforcement for booking/content/finance roles and super admin.
-- **Uploads & IDs** - magic-byte validation (real PNG/JPEG/WebM accepted, disguised scripts rejected), booking ID format and 500-sample uniqueness.
+- **Uploads & IDs** - magic-byte validation (real PNG/JPEG/WebM accepted, disguised scripts rejected), oversized/unsupported uploads return a clear 400, booking ID format and 500-sample uniqueness.
+- **Security hardening** - production refuses default/short/equal JWT secrets; known-answer HMAC tests for Razorpay payment and webhook signatures; CORS does not reflect unknown origins; Helmet headers present and `x-powered-by` hidden; tokens for soft-deleted accounts are rejected.
+- **CMS safety** - `javascript:` URLs rejected for menus, announcements, map/social links and media; admins cannot set the `isVerified` flag on testimonials; public testimonials never expose booking/admin references; coupon and testimonial edit/delete regression coverage.
+- **Payments & refunds** - receipt HTML is escaped, receipt access is limited to admins/owners, payment-order ownership is checked by phone, unknown orders 404, invalid signatures 400, refund approval/processing guards.
+- **Webhook idempotency** - captured-payment webhooks apply exactly once (duplicate event IDs are acknowledged without re-applying), and a processed refund webhook releases booking capacity exactly once.
 
 ## Frontend tests
 

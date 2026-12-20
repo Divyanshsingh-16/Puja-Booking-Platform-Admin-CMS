@@ -48,10 +48,41 @@
 | --- | --- |
 | `npm run typecheck` (all workspaces) | ✅ |
 | `npm run lint` (backend + frontend) | ✅ |
-| Backend tests | ✅ 64/64 |
+| Backend tests | ✅ 96/96 |
 | Frontend tests | ✅ 13/13 |
-| Playwright E2E | ✅ 11/11 |
+| Playwright E2E | ✅ 12/12 |
 | `npm run build` (shared + backend + frontend) | ✅ |
+
+## Production-readiness audit (2026-12-20)
+
+A full audit of auth, RBAC, booking capacity, payments, validation, uploads, i18n, admin/customer workflows, database consistency and deployment configuration was performed. Genuine issues found and fixed (each with regression tests where meaningful):
+
+### Security
+1. **Production JWT secrets** - the API could boot in production with the known development secrets. It now refuses to start unless access/refresh secrets are unique, ≥32 characters and different from each other (`assertSecureProductionEnv`).
+2. **Soft-deleted accounts** - the auth middleware looked users up by ID only; a soft-deleted account's token still worked. It now requires `isDeleted: false`.
+3. **Staff password policy** - admin accounts accepted 8-character passwords while customers needed upper/lower/number. One strong policy is now shared by both.
+4. **Receipt XSS** - the printable receipt interpolated devotee-controlled values into HTML. All values are now escaped.
+5. **Unsafe CMS URLs** - menu links, announcement links, map/social links and media URLs accepted `javascript:` schemes. They now accept only relative paths or http(s) URLs.
+6. **Testimonial integrity** - the admin update route accepted arbitrary fields (`isVerified`, booking linkage). It is whitelisted, and public testimonial responses no longer expose booking/admin references.
+7. **Missing puja validation** - puja and puja-category write routes were not wired to their existing Zod schemas (mass assignment / unvalidated media URLs). Both are now validated.
+8. **Seed guard** - seeding refuses a production database with a default admin password.
+
+### Functional / data consistency
+9. **Guest payments** - the booking wizard did not send the devotee phone when creating a Razorpay order, so guest ownership checks rejected it. The phone is now included.
+10. **Coupon per-user limit** - `perUserLimit` existed in the schema but was ignored. It is now enforced against a customer's live bookings.
+11. **Double capacity release** - concurrent cancellations could decrement the slot/day counters twice. The release is claimed atomically. Refund webhooks and admin refund processing now also release capacity (previously a refunded booking could leak a seat forever).
+12. **Soft-deleted Muhurat dates** - they blocked recreating the same date and were silently updated by bulk import. Duplicate checks now ignore deleted entries.
+13. **Generic CRUD soft-delete** - testimonial, coupon and enquiry admin edit/delete were broken (they have no `isDeleted` field). These resources now use hard-delete semantics in the generic controller.
+14. **Upload errors** - Multer errors (file too large) returned 500; they now return 400 with a clear message.
+15. **ICU message crashes** - the booking wizard and Muhurat calendar called `t()` on strings containing `{count}`/`{bookingId}` instead of raw strings. Fixed.
+16. **Gateway errors** - Razorpay order-creation failures now return a 502 with a safe message instead of a generic 500.
+
+### Verified during the audit
+- Translation key parity: **0 missing keys** between EN/HI for both public and admin bundles.
+- No duplicate Mongo indexes or Mongoose index warnings across 25 models.
+- No tracked secrets; no backend secret values appear in the production frontend bundles.
+- Every public route returns 200 in both locales (trailing-slash redirects excepted) with no missing-message errors.
+- All 25 admin routes render in Hindi without console/runtime errors.
 
 ## Definition of done
 
