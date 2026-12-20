@@ -27,4 +27,15 @@ test.describe('admin area', () => {
     await page.getByRole('button', { name: /Sign in to admin/i }).click();
     await expect(page).toHaveURL(/\/admin\/login/);
   });
+
+  test('switches the admin interface between English and Hindi', async ({ page }) => {
+    await page.goto('/admin/login');
+    await page.getByRole('button', { name: 'Language' }).click();
+    await page.getByRole('menuitem', { name: 'हिन्दी' }).click();
+    await expect(page.getByRole('heading', { name: 'प्रशासक साइन इन' })).toBeVisible();
+
+    await page.getByRole('button', { name: 'भाषा' }).click();
+    await page.getByRole('menuitem', { name: 'English' }).click();
+    await expect(page.getByRole('heading', { name: 'Administrator sign in' })).toBeVisible();
+  });
 });

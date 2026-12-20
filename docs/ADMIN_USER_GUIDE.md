@@ -10,6 +10,8 @@ The admin console lives at **`/admin`** (English interface) and is available on 
 
 Sessions use a short-lived access token plus a rotating refresh cookie. Signing out revokes the refresh token.
 
+The **EN / हिन्दी** switcher in the header (and on the sign-in screen) changes the admin interface language. The choice is stored in a cookie shared with the public website; content fields stay bilingual regardless of the interface language.
+
 ### Roles
 
 | Role | Can do |

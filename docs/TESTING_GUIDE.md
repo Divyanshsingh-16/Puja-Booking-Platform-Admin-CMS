@@ -24,7 +24,7 @@ cd frontend && npx playwright test
 | --- | --- | --- | --- |
 | Backend unit + API (Vitest/Supertest) | 8 | 64 | ✅ passing |
 | Frontend unit (Vitest + React Testing Library) | 4 | 13 | ✅ passing |
-| End-to-end (Playwright, Chromium) | 3 | 11 | ✅ passing |
+| End-to-end (Playwright, Chromium) | 3 | 12 | ✅ passing |
 | Backend typecheck / lint / build | - | - | ✅ |
 | Frontend typecheck / lint / production build | - | - | ✅ |
 
@@ -70,7 +70,7 @@ npx playwright test
 Specs:
 
 1. **public.spec.ts** - home hero/nav/footer, Hindi language switch, dark-theme toggle, puja listing → detail, Muhurat page, localized 404.
-2. **admin.spec.ts** - anonymous `/admin` redirect to sign-in, anonymous API 401, invalid credentials error, client-side validation.
+2. **admin.spec.ts** - anonymous `/admin` redirect to sign-in, anonymous API 401, invalid credentials error, client-side validation, and switching the admin interface between English and Hindi.
 3. **booking.spec.ts** - the full journey: creates an isolated puja + Muhurat date + slot through the admin API, drives the five-step wizard (select puja → date/slot → devotee form → terms → submit), asserts a `PJ-YYYY-XXXXXX` booking ID, verifies the guest lookup, then cancels the booking as cleanup. It is skipped unless `E2E_ADMIN_EMAIL` and `E2E_ADMIN_PASSWORD` are set.
 
 > E2E runs against the development database and creates records. Use a dedicated database (separate `MONGODB_URI` + API port) for CI. The dev servers must be started with that DB and the admin seeded there.

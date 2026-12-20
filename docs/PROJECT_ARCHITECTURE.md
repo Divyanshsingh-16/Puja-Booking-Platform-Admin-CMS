@@ -27,10 +27,10 @@ Browser ──► Next.js (3000) ──► Express API (4000) ──► MongoDB
 
 ```
 (site)/[locale]/...    # public website + customer account, localized (en, hi)
-(admin)/admin/...      # English-only admin console, /admin prefix
+(admin)/admin/...      # admin console (EN/HI via cookie), /admin prefix
 ```
 
-Each route group owns its `<html>`/`<body>` layout. The admin area is deliberately outside `[locale]` so `/admin` stays stable and is excluded from the localization middleware.
+Each route group owns its `<html>`/`<body>` layout. The admin area is deliberately outside `[locale]` so `/admin` stays stable and is excluded from the localization middleware. The admin reads the shared `NEXT_LOCALE` cookie in its root layout and provides English/Hindi messages from `messages/admin-{en,hi}.json`; the language switcher writes the cookie and refreshes the server layout, so no admin URLs change.
 
 ### Rendering strategy
 
@@ -176,6 +176,6 @@ Current models already separate `Customer`, `Puja`, `MuhuratDate`, `TimeSlot` an
 | Atomic counters instead of transactions | Works on standalone MongoDB and Atlas; tested for races |
 | Prices stored as INR integers | Avoids floating point errors; converted to paise at the gateway |
 | Customer identity by phone | Devotees often book without accounts; phone is the practical identifier |
-| Admin UI in English only | Staff tooling; public site carries the bilingual requirement |
+| Admin locale from a cookie | Keeps /admin URLs stable, shares NEXT_LOCALE with the public site and uses separate admin-*.json bundles |
 | Client-side admin guard | Fast UX; real security is server-side RBAC |
 | Static Hindi UI copy | Reviewed translations are preferable to runtime machine translation |

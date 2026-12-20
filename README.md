@@ -23,7 +23,7 @@ A premium, bilingual (English / Hindi) website, puja booking engine, customer da
 **Customer account**
 - My bookings, booking detail, cancellation/reschedule requests, payment history, printable receipts, profile and password change.
 
-**Admin CMS (`/admin`, English UI)**
+**Admin CMS (`/admin`, English & Hindi UI)**
 - JWT + role/permission protected shell with refresh-token rotation.
 - Dashboard with booking/revenue charts and recent activity.
 - Booking management with status workflow, internal notes, reschedule approval, history timeline.

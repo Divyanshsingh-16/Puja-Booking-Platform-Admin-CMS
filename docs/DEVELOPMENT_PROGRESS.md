@@ -17,6 +17,7 @@
 - Home (hero, featured pujas, about, why us, process, upcoming Muhurat, gallery, testimonials, blogs, FAQs, CTA).
 - About, Puja listing + detail, Puja dates (calendar), five-step booking wizard, booking tracking, Gallery + lightbox, Testimonials + submission, Blog list + detail (safe Markdown, TOC, share, JSON-LD), FAQs explorer, Temple guide, Contact form, four legal pages, localized 404.
 - Auth pages (login/register/forgot/reset) and customer account (overview, bookings, booking detail with receipts/requests, profile/password).
+- Admin interface available in English and Hindi: shared `NEXT_LOCALE` cookie, switcher in the admin header and sign-in screen, separate admin message bundles, translated shell/navigation/tables/dashboard/bookings/settings with English fallback for untranslated copy.
 - SEO metadata, hreflang alternates, canonical URLs, Open Graph/Twitter, JSON-LD breadcrumbs/articles, `sitemap.xml`, `robots.txt`, configurable GA4 + Search Console verification.
 
 ### Phase 4/5 - Backend & admin
@@ -36,7 +37,7 @@
 - Bilingual notification templates and outbox for email/WhatsApp; provider-absent messages are `skipped`, never simulated. Reminder job included.
 
 ### Phase 8 - Quality
-- 64 backend tests, 13 frontend tests, 11 Playwright E2E tests (including the full booking journey), typecheck, ESLint and production builds all passing.
+- 64 backend tests, 13 frontend tests, 12 Playwright E2E tests (including the full booking journey and admin language switching), typecheck, ESLint and production builds all passing.
 
 ### Phase 9 - Documentation
 - README, architecture, database schema, API docs, environment setup, deployment, admin guide, testing guide, this progress log.
