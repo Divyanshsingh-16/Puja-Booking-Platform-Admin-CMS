@@ -133,7 +133,7 @@ export default async function HomePage({ params }: Props) {
               <span className="temple-corner temple-corner-br" aria-hidden />
               <div className="relative flex h-full flex-col items-center justify-center gap-5 p-8 text-center">
                 <div className="flex h-24 w-24 items-center justify-center rounded-full border border-gold/50 bg-background/80 shadow-inner">
-                  <Flame className="h-11 w-11 text-primary" strokeWidth={1.1} />
+                  <Flame className="h-11 w-11 text-gold" strokeWidth={1.1} />
                 </div>
                 <div>
                   <p className="font-serif text-2xl font-semibold">पंडित जी</p>
@@ -207,7 +207,7 @@ export default async function HomePage({ params }: Props) {
             <div className="temple-frame aspect-square overflow-hidden rounded-sm bg-background">
               <div className="flex h-full items-center justify-center mandala-bg">
                 <div className="text-center">
-                  <p className="font-hindi-serif text-7xl text-primary/90">ॐ</p>
+                  <p className="font-hindi-serif text-7xl text-gold">ॐ</p>
                   <p className="mt-3 text-[10px] uppercase tracking-[0.3em] text-gold">Vedic tradition</p>
                 </div>
               </div>
@@ -442,27 +442,22 @@ export default async function HomePage({ params }: Props) {
 
       {/* Final CTA */}
       <section className="container-page pb-16">
-        <div className="relative overflow-hidden rounded-lg border border-gold/30 bg-primary px-6 py-14 text-center text-primary-foreground sm:px-12">
-          <div className="pointer-events-none absolute inset-0 mandala-bg opacity-25" aria-hidden />
+        <div className="relative overflow-hidden rounded-lg border border-gold/40 bg-tint px-6 py-14 text-center sm:px-12">
+          <div className="pointer-events-none absolute inset-0 mandala-bg opacity-60" aria-hidden />
           <div className="relative mx-auto max-w-2xl">
             <Sparkles className="mx-auto h-6 w-6 text-gold" />
             <h2 className="mt-4 text-balance text-3xl font-semibold sm:text-4xl">{t('finalCta.title')}</h2>
-            <p className="mt-3 text-pretty text-sm leading-7 text-primary-foreground/85 sm:text-base">{t('finalCta.body')}</p>
+            <p className="mt-3 text-pretty text-sm leading-7 text-muted-foreground sm:text-base">{t('finalCta.body')}</p>
             <div className="mt-7 flex flex-wrap justify-center gap-3">
-              <Button asChild size="lg" variant="gold">
+              <Button asChild size="lg">
                 <Link href="/book-puja">{t('finalCta.ctaBook')}</Link>
               </Button>
-              <Button
-                asChild
-                size="lg"
-                variant="outline"
-                className="border-primary-foreground/40 text-primary-foreground hover:border-primary-foreground hover:bg-primary-foreground/10"
-              >
+              <Button asChild size="lg" variant="outline">
                 <Link href="/contact-us">{t('finalCta.ctaContact')}</Link>
               </Button>
             </div>
             {settings?.business?.phone ? (
-              <p className="mt-5 text-xs text-primary-foreground/70" dir="ltr">
+              <p className="mt-5 text-xs text-muted-foreground" dir="ltr">
                 {settings.business.phone}
               </p>
             ) : null}

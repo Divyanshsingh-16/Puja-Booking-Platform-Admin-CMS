@@ -37,7 +37,13 @@ import { bookingStatusVariant, bookingStatusLabel } from '@/lib/booking-utils';
 import { formatCurrency, formatDate } from '@/lib/utils';
 import type { DashboardReport } from '@/types/api';
 
-const PIE_COLORS = ['hsl(var(--gold))', 'hsl(var(--maroon))', 'hsl(var(--saffron))', '#3f7d5b', '#4a5f8a', '#8a4a6a'];
+const PIE_COLORS = [
+  'hsl(var(--chart-1))',
+  'hsl(var(--chart-2))',
+  'hsl(var(--chart-3))',
+  'hsl(var(--chart-4))',
+  'hsl(var(--chart-5))',
+];
 
 export default function AdminDashboardPage() {
   const [data, setData] = useState<DashboardReport | null>(null);
@@ -161,7 +167,7 @@ export default function AdminDashboardPage() {
                   <XAxis dataKey="month" fontSize={11} stroke="hsl(var(--muted-foreground))" />
                   <YAxis fontSize={11} stroke="hsl(var(--muted-foreground))" />
                   <Tooltip contentStyle={{ background: 'hsl(var(--card))', border: '1px solid hsl(var(--border))', borderRadius: 8, fontSize: 12 }} />
-                  <Line type="monotone" dataKey="revenue" stroke="hsl(var(--maroon))" strokeWidth={2} dot={{ r: 3 }} />
+                  <Line type="monotone" dataKey="revenue" stroke="hsl(var(--chart-1))" strokeWidth={2} dot={{ r: 3 }} />
                 </LineChart>
               </ResponsiveContainer>
             </div>

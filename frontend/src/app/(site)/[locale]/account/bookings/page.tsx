@@ -54,7 +54,7 @@ export default function AccountBookingsPage() {
             onClick={() => setFilter(tab.key)}
             className={cn(
               'rounded-full border px-3.5 py-1.5 text-xs font-medium transition',
-              filter === tab.key ? 'border-primary bg-primary text-primary-foreground' : 'hover:border-gold',
+              filter === tab.key ? 'border-primary/50 bg-tint text-foreground' : 'hover:border-gold',
             )}
           >
             {tab.label}

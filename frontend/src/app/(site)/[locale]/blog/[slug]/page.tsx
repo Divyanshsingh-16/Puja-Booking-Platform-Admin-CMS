@@ -179,10 +179,10 @@ export default async function BlogDetailPage({ params }: Props) {
             </nav>
           ) : null}
 
-          <div className="rounded-lg border border-gold/35 bg-primary p-5 text-primary-foreground">
+          <div className="rounded-lg border border-gold/40 bg-tint p-5">
             <p className="font-serif text-lg font-semibold">{t('bookingCta')}</p>
-            <p className="mt-1.5 text-xs leading-5 text-primary-foreground/80">{t('bookingCtaBody')}</p>
-            <Button asChild variant="gold" size="sm" className="mt-4 w-full">
+            <p className="mt-1.5 text-xs leading-5 text-muted-foreground">{t('bookingCtaBody')}</p>
+            <Button asChild size="sm" className="mt-4 w-full">
               <Link href="/puja-services">{t('bookingCtaButton')}</Link>
             </Button>
           </div>

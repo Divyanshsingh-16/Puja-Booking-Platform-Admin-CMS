@@ -32,10 +32,9 @@ export default async function PujaServicesPage({ params, searchParams }: Props) 
   const { locale } = await params;
   const query = await searchParams;
   const page = Number(query.page ?? '1') || 1;
-  const [t, tc, tp, tm] = await Promise.all([
+  const [t, tc, tm] = await Promise.all([
     getTranslations('pujas'),
     getTranslations('common'),
-    getTranslations('meta'),
     getTranslations('nav'),
   ]);
 
@@ -57,7 +56,7 @@ export default async function PujaServicesPage({ params, searchParams }: Props) 
         subtitle={t('subtitle')}
         breadcrumbs={[
           { label: tm('home'), href: '/' },
-          { label: tp('title') },
+          { label: t('title') },
         ]}
       />
 
@@ -86,7 +85,7 @@ export default async function PujaServicesPage({ params, searchParams }: Props) 
               href={`/puja-services${buildQuery({ search: query.search })}`}
               className={cn(
                 'rounded-full border px-3.5 py-1.5 text-xs font-medium transition',
-                !query.category ? 'border-primary bg-primary text-primary-foreground' : 'hover:border-gold hover:text-primary',
+                !query.category ? 'border-primary/50 bg-tint text-foreground' : 'hover:border-gold hover:text-primary',
               )}
             >
               {tc('all')}
@@ -98,7 +97,7 @@ export default async function PujaServicesPage({ params, searchParams }: Props) 
                 className={cn(
                   'rounded-full border px-3.5 py-1.5 text-xs font-medium transition',
                   query.category === category.slug
-                    ? 'border-primary bg-primary text-primary-foreground'
+                    ? 'border-primary/50 bg-tint text-foreground'
                     : 'hover:border-gold hover:text-primary',
                 )}
               >

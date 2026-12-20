@@ -76,7 +76,7 @@ export default async function BlogPage({ params, searchParams }: Props) {
               href={`/blog${buildQuery({ search: query.search })}`}
               className={cn(
                 'rounded-full border px-3.5 py-1.5 text-xs font-medium transition',
-                !query.category ? 'border-primary bg-primary text-primary-foreground' : 'hover:border-gold hover:text-primary',
+                !query.category ? 'border-primary/50 bg-tint text-foreground' : 'hover:border-gold hover:text-primary',
               )}
             >
               {t('allCategories')}
@@ -88,7 +88,7 @@ export default async function BlogPage({ params, searchParams }: Props) {
                 className={cn(
                   'rounded-full border px-3.5 py-1.5 text-xs font-medium transition',
                   query.category === category.slug
-                    ? 'border-primary bg-primary text-primary-foreground'
+                    ? 'border-primary/50 bg-tint text-foreground'
                     : 'hover:border-gold hover:text-primary',
                 )}
               >

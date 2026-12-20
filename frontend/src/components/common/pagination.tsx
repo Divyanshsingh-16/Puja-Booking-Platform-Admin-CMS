@@ -54,7 +54,7 @@ export function Pagination({ page, totalPages, total, basePath, searchParams = {
                 className={cn(
                   'inline-flex h-9 w-9 items-center justify-center rounded-md border text-xs transition',
                   candidate === page
-                    ? 'border-primary bg-primary text-primary-foreground'
+                    ? 'border-primary/50 bg-tint text-foreground'
                     : 'hover:border-gold hover:text-primary',
                 )}
               >

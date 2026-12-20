@@ -56,7 +56,7 @@ export function FaqExplorer({
               onClick={() => setCategory('all')}
               className={cn(
                 'rounded-full border px-3.5 py-1.5 text-xs font-medium transition',
-                category === 'all' ? 'border-primary bg-primary text-primary-foreground' : 'hover:border-gold',
+                category === 'all' ? 'border-primary/50 bg-tint text-foreground' : 'hover:border-gold',
               )}
             >
               {allLabel}
@@ -68,7 +68,7 @@ export function FaqExplorer({
                 onClick={() => setCategory(item)}
                 className={cn(
                   'rounded-full border px-3.5 py-1.5 text-xs font-medium transition',
-                  category === item ? 'border-primary bg-primary text-primary-foreground' : 'hover:border-gold',
+                  category === item ? 'border-primary/50 bg-tint text-foreground' : 'hover:border-gold',
                 )}
               >
                 {categoryLabels[item] ?? item}

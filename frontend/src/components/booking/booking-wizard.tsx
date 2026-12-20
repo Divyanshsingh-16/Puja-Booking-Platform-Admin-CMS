@@ -268,7 +268,7 @@ export function BookingWizard({ locale }: { locale: string }) {
           order_id: order.orderId,
           prefill: { name: values.name, email: values.email, contact: values.phone },
           notes: { bookingId: target.bookingId },
-          theme: { color: '#8F3028' },
+          theme: { color: '#E66A12' },
           modal: {
             ondismiss: () => setPaymentStatus((current) => (current === 'paid' ? current : 'cancelled')),
           },
@@ -539,7 +539,7 @@ export function BookingWizard({ locale }: { locale: string }) {
                                 aria-pressed={selected}
                                 className={cn(
                                   'flex items-center justify-between rounded-md border px-3 py-2.5 text-sm transition',
-                                  selected && 'border-primary bg-primary/5 ring-1 ring-primary',
+                                  selected && 'border-primary bg-tint ring-1 ring-primary',
                                   !selected && !full && 'hover:border-gold',
                                   full && 'cursor-not-allowed opacity-50',
                                 )}

@@ -59,7 +59,7 @@ export function AccountNav() {
             href={href}
             className={cn(
               'inline-flex shrink-0 items-center gap-2 rounded-md px-3 py-2 text-sm transition',
-              isActive(href, exact) ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:bg-muted hover:text-foreground',
+              isActive(href, exact) ? 'bg-tint text-foreground' : 'text-muted-foreground hover:bg-muted hover:text-foreground',
             )}
           >
             <Icon className="h-4 w-4" /> {label}
