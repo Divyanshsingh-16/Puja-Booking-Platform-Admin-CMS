@@ -4,18 +4,15 @@ import { z } from 'zod';
 
 dotenv.config({ path: path.resolve(__dirname, '../../.env') });
 
-const bool = (fallback: boolean) =>
-  z
-    .string()
-    .optional()
-    .transform((value) => (value === undefined || value === '' ? fallback : value === 'true'));
+export const DEV_ACCESS_SECRET = 'dev-access-secret-change-me-please';
+export const DEV_REFRESH_SECRET = 'dev-refresh-secret-change-me-please';
 
 const envSchema = z.object({
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
   PORT: z.coerce.number().int().positive().default(4000),
   MONGODB_URI: z.string().min(1).default('mongodb://127.0.0.1:27017/pandit_platform'),
-  JWT_ACCESS_SECRET: z.string().min(16).default('dev-access-secret-change-me-please'),
-  JWT_REFRESH_SECRET: z.string().min(16).default('dev-refresh-secret-change-me-please'),
+  JWT_ACCESS_SECRET: z.string().min(16).default(DEV_ACCESS_SECRET),
+  JWT_REFRESH_SECRET: z.string().min(16).default(DEV_REFRESH_SECRET),
   JWT_ACCESS_EXPIRES_IN: z.string().default('15m'),
   JWT_REFRESH_EXPIRES_IN: z.string().default('7d'),
   CORS_ORIGINS: z.string().default('http://localhost:3000'),
@@ -42,7 +39,6 @@ const envSchema = z.object({
   CLOUDINARY_CLOUD_NAME: z.string().default(''),
   CLOUDINARY_API_KEY: z.string().default(''),
   CLOUDINARY_API_SECRET: z.string().default(''),
-  PAYMENTS_ENABLED: bool(undefined !== process.env.RAZORPAY_KEY_ID && process.env.RAZORPAY_KEY_ID !== ''),
 });
 
 export type Env = z.infer<typeof envSchema>;
@@ -54,6 +50,33 @@ if (!parsed.success) {
   const keys = parsed.error.issues.map((issue) => issue.path.join('.')).join(', ');
   throw new Error(`Invalid environment configuration: ${keys}`);
 }
+
+/**
+ * Refuses to boot in production with development JWT secrets. Tested in
+ * backend/tests/security.test.ts.
+ */
+export function assertSecureProductionEnv(config: {
+  NODE_ENV: string;
+  JWT_ACCESS_SECRET: string;
+  JWT_REFRESH_SECRET: string;
+}): void {
+  if (config.NODE_ENV !== 'production') return;
+  const problems: string[] = [];
+  if (config.JWT_ACCESS_SECRET === DEV_ACCESS_SECRET || config.JWT_ACCESS_SECRET.length < 32) {
+    problems.push('JWT_ACCESS_SECRET must be a unique random value of at least 32 characters');
+  }
+  if (config.JWT_REFRESH_SECRET === DEV_REFRESH_SECRET || config.JWT_REFRESH_SECRET.length < 32) {
+    problems.push('JWT_REFRESH_SECRET must be a unique random value of at least 32 characters');
+  }
+  if (config.JWT_ACCESS_SECRET === config.JWT_REFRESH_SECRET) {
+    problems.push('JWT_ACCESS_SECRET and JWT_REFRESH_SECRET must differ');
+  }
+  if (problems.length > 0) {
+    throw new Error(`Insecure production configuration: ${problems.join('; ')}`);
+  }
+}
+
+assertSecureProductionEnv(parsed.data);
 
 export const env: Env = parsed.data;
 

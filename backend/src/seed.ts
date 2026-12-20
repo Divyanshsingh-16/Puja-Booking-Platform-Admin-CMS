@@ -17,6 +17,13 @@ import { uniqueSlug } from './utils/slug';
  * Safe to run repeatedly (upserts only).
  */
 async function seed(): Promise<void> {
+  if (
+    env.NODE_ENV === 'production' &&
+    ['ChangeMe123!', 'Password123!', 'admin123'].includes(env.SEED_ADMIN_PASSWORD)
+  ) {
+    logger.error('Refusing to seed a production database with a default admin password. Set SEED_ADMIN_PASSWORD.');
+    process.exit(1);
+  }
   await connectDatabase(env.MONGODB_URI);
 
   await WebsiteSettings.findOneAndUpdate(
