@@ -4,35 +4,42 @@
 
 @layer base {
   :root {
-    /* Light - ivory, cream, maroon, saffron, antique gold */
-    --background: 36 100% 97%;
-    --foreground: 22 21% 15%;
-    --card: 0 0% 100%;
-    --card-foreground: 22 21% 15%;
-    --popover: 0 0% 100%;
-    --popover-foreground: 22 21% 15%;
-    --primary: 5 57% 36%;
-    --primary-foreground: 36 100% 97%;
-    --secondary: 37 61% 89%;
-    --secondary-foreground: 22 21% 15%;
-    --muted: 37 55% 94%;
-    --muted-foreground: 25 20% 38%;
-    --accent: 40 47% 52%;
-    --accent-foreground: 22 21% 15%;
-    --destructive: 0 72% 45%;
-    --destructive-foreground: 36 100% 97%;
-    --border: 37 38% 84%;
-    --input: 37 38% 84%;
-    --ring: 40 47% 52%;
-    --gold: 40 47% 52%;
-    --saffron: 27 71% 50%;
-    --maroon: 5 57% 36%;
-    --surface: 37 45% 94%;
+    /* Warm Ivory & Saffron - the default light theme */
+    --background: 38 52% 96%; /* #FAF6EF warm ivory canvas */
+    --foreground: 26 41% 12%; /* #2B1D12 deep espresso */
+    --card: 40 100% 99%; /* #FFFDF9 soft cream */
+    --card-foreground: 26 41% 12%;
+    --popover: 40 100% 99%;
+    --popover-foreground: 26 41% 12%;
+    --primary: 25 85% 49%; /* #E66A12 saffron */
+    --primary-foreground: 0 0% 100%;
+    --primary-hover: 25 90% 42%; /* #CC5A0B */
+    --secondary: 38 44% 92%; /* #F3ECE0 warm sand */
+    --secondary-foreground: 26 41% 12%;
+    --muted: 38 44% 94%;
+    --muted-foreground: 28 20% 36%; /* #6E5A49 warm taupe */
+    --accent: 26 85% 95%; /* #FDF0E6 soft saffron tint */
+    --accent-foreground: 26 41% 12%;
+    --destructive: 0 68% 45%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 38 41% 85%; /* #E8DCC8 */
+    --input: 37 35% 81%; /* #E0D3BE */
+    --ring: 25 85% 49%; /* saffron focus ring */
+    --gold: 39 52% 54%; /* #C69A4B decorative gold */
+    --saffron: 25 85% 49%;
+    --maroon: 8 55% 34%;
+    --surface: 38 44% 92%; /* secondary surface */
+    --tint: 26 85% 95%; /* soft saffron tint */
+    --chart-1: 25 85% 49%;
+    --chart-2: 39 52% 54%;
+    --chart-3: 22 45% 35%;
+    --chart-4: 8 55% 45%;
+    --chart-5: 28 20% 45%;
     --radius: 0.5rem;
   }
 
   .dark {
-    /* Dark - temple night palette */
+    /* Warm temple night - kept intact */
     --background: 24 18% 8%;
     --foreground: 32 63% 92%;
     --card: 23 24% 12%;
@@ -41,6 +48,7 @@
     --popover-foreground: 32 63% 92%;
     --primary: 41 71% 62%;
     --primary-foreground: 24 18% 8%;
+    --primary-hover: 41 65% 52%;
     --secondary: 20 28% 18%;
     --secondary-foreground: 32 63% 92%;
     --muted: 23 22% 15%;
@@ -56,6 +64,12 @@
     --saffron: 27 75% 58%;
     --maroon: 5 50% 40%;
     --surface: 23 24% 12%;
+    --tint: 26 35% 16%;
+    --chart-1: 41 71% 62%;
+    --chart-2: 27 75% 58%;
+    --chart-3: 32 63% 80%;
+    --chart-4: 5 50% 55%;
+    --chart-5: 28 18% 55%;
   }
 
   * {

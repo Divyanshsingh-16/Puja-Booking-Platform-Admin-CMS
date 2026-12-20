@@ -25,6 +25,7 @@ const config: Config = {
         primary: {
           DEFAULT: 'hsl(var(--primary))',
           foreground: 'hsl(var(--primary-foreground))',
+          hover: 'hsl(var(--primary-hover))',
         },
         secondary: {
           DEFAULT: 'hsl(var(--secondary))',
@@ -49,6 +50,14 @@ const config: Config = {
         saffron: 'hsl(var(--saffron))',
         maroon: 'hsl(var(--maroon))',
         surface: 'hsl(var(--surface))',
+        tint: 'hsl(var(--tint))',
+        chart: {
+          1: 'hsl(var(--chart-1))',
+          2: 'hsl(var(--chart-2))',
+          3: 'hsl(var(--chart-3))',
+          4: 'hsl(var(--chart-4))',
+          5: 'hsl(var(--chart-5))',
+        },
       },
       fontFamily: {
         'serif': ['var(--font-cormorant)', 'Georgia', 'serif'],
