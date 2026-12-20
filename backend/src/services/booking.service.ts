@@ -134,6 +134,16 @@ export async function createBooking(input: CreateBookingInput, userId?: string) 
 
   let couponIncremented = false;
   if (coupon) {
+    // Per-devotee limit: count this customer's live bookings with the coupon.
+    const priorUses = await Booking.countDocuments({
+      customer: customer._id,
+      coupon: coupon._id,
+      isDeleted: false,
+      status: { $nin: ['cancelled', 'rejected', 'refunded'] },
+    });
+    if (priorUses >= (coupon.perUserLimit ?? 1)) {
+      throw ApiError.badRequest('Coupon usage limit reached for this devotee', undefined, 'COUPON_USER_LIMIT');
+    }
     const updated = await Coupon.findOneAndUpdate(
       {
         _id: coupon._id,
@@ -254,6 +264,31 @@ export function assertTransitionAllowed(from: BookingStatus, to: BookingStatus):
   }
 }
 
+/**
+ * Frees the seat/day capacity for a booking exactly once. The claim is atomic so
+ * concurrent admin actions or payment webhooks cannot decrement counters twice.
+ */
+export async function releaseBookingCapacity(bookingId: string): Promise<boolean> {
+  const booking = await Booking.findOne({ _id: bookingId, capacityReleased: false })
+    .select('muhuratDate timeSlot')
+    .lean();
+  if (!booking) return false;
+
+  const claimed = await Booking.findOneAndUpdate(
+    { _id: bookingId, capacityReleased: false },
+    { $set: { capacityReleased: true } },
+  );
+  if (!claimed) return false;
+
+  try {
+    await releaseSlot(String(booking.muhuratDate), String(booking.timeSlot));
+    return true;
+  } catch (error) {
+    await Booking.updateOne({ _id: bookingId }, { $set: { capacityReleased: false } });
+    throw error;
+  }
+}
+
 export interface ActorInfo {
   id?: string;
   label: string;
@@ -279,8 +314,8 @@ export async function updateBookingStatus(
     );
   }
 
-  if (!canHoldCapacity(status) && canHoldCapacity(from) && !booking.capacityReleased) {
-    await releaseSlot(String(booking.muhuratDate), String(booking.timeSlot));
+  if (!canHoldCapacity(status) && canHoldCapacity(from)) {
+    await releaseBookingCapacity(String(booking._id));
     booking.capacityReleased = true;
   }
 

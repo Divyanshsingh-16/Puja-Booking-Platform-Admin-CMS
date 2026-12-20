@@ -167,4 +167,48 @@ describe('booking API', () => {
       .send({ ...bookingPayload(fixture), devotee: { ...bookingPayload(fixture).devotee, phone: 'abc' } });
     expect(badPhone.status).toBe(422);
   });
+
+  it('enforces per-devotee coupon limits', async () => {
+    const fixture = await createFixture({ slotCapacity: 3 });
+    await Coupon.create({
+      code: 'ONCE',
+      discountType: 'fixed',
+      value: 50,
+      perUserLimit: 1,
+      usageLimit: 10,
+      isActive: true,
+    });
+    const first = await request(app).post('/api/v1/bookings').send(bookingPayload(fixture, { couponCode: 'ONCE' }));
+    expect(first.status).toBe(201);
+    const second = await request(app).post('/api/v1/bookings').send(bookingPayload(fixture, { couponCode: 'ONCE' }));
+    expect(second.status).toBe(400);
+    expect(second.body.error.code).toBe('COUPON_USER_LIMIT');
+  });
+
+  it('releases capacity exactly once under concurrent cancellation', async () => {
+    const fixture = await createFixture({ slotCapacity: 5, dayCapacity: 5 });
+    const base = bookingPayload(fixture);
+    const first = await request(app)
+      .post('/api/v1/bookings')
+      .send({ ...base, devotee: { ...base.devotee, phone: '+919876511111' } });
+    const second = await request(app)
+      .post('/api/v1/bookings')
+      .send({ ...base, devotee: { ...base.devotee, phone: '+919876522222' } });
+    expect(first.status).toBe(201);
+    expect(second.status).toBe(201);
+
+    const booking = await Booking.findOne({ bookingId: first.body.data.bookingId });
+    const token = await adminToken(app);
+    const cancel = () =>
+      request(app)
+        .patch(`/api/v1/bookings/admin/${booking?._id}/status`)
+        .set('Authorization', `Bearer ${token}`)
+        .send({ status: 'cancelled' });
+
+    const [a, b] = await Promise.all([cancel(), cancel()]);
+    expect([a.status, b.status]).toEqual([200, 200]);
+
+    const slot = await TimeSlot.findById(fixture.timeSlotId).lean();
+    expect(slot?.bookedCount).toBe(1);
+  });
 });

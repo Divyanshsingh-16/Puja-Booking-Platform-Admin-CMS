@@ -7,6 +7,7 @@ export interface CouponLike {
   validTo?: Date | null;
   usageLimit?: number;
   usedCount?: number;
+  perUserLimit?: number;
   isActive?: boolean;
 }
 
