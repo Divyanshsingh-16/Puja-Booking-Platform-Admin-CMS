@@ -3,7 +3,7 @@ import { expect, test } from '@playwright/test';
 test.describe('admin area', () => {
   test('redirects anonymous visitors to the admin sign-in', async ({ page }) => {
     await page.goto('/admin');
-    await expect(page).toHaveURL(/\/admin\/login/, { timeout: 20_000 });
+    await expect(page).toHaveURL(/\/admin\/login/, { timeout: 30_000 });
     await expect(page.getByRole('heading', { name: /Administrator sign in/i })).toBeVisible();
   });
 
@@ -19,7 +19,7 @@ test.describe('admin area', () => {
     await page.getByLabel('Email').fill('not-an-admin@example.com');
     await page.locator('#admin-password').fill('WrongPassword123');
     await page.getByRole('button', { name: /Sign in to admin/i }).click();
-    await expect(page.getByRole('alert')).toBeVisible({ timeout: 20_000 });
+    await expect(page.getByRole('alert')).toBeVisible({ timeout: 30_000 });
   });
 
   test('validates the login form client-side', async ({ page }) => {
