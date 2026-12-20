@@ -50,7 +50,7 @@ async function resolveAuthUser(req: Request): Promise<AuthUser | null> {
     return null;
   }
   if (payload.type !== 'access' || typeof payload.sub !== 'string') return null;
-  const user = await User.findById(payload.sub).select('_id email name role status').lean();
+  const user = await User.findOne({ _id: payload.sub, isDeleted: false }).select('_id email name role status').lean();
   if (!user || user.status !== 'active') return null;
   return {
     id: String(user._id),

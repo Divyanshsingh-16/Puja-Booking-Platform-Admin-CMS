@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import request from 'supertest';
 import { createApp } from '../src/app';
 import { createUser } from './helpers';
+import { User } from '../src/models/User';
 
 const app = createApp();
 
@@ -75,6 +76,15 @@ describe('auth API', () => {
     expect(logout.status).toBe(200);
     const afterLogout = await agent.post('/api/v1/auth/refresh').send({});
     expect(afterLogout.status).toBe(401);
+  });
+
+  it('rejects tokens for soft-deleted accounts', async () => {
+    const { user, email, password } = await createUser('customer');
+    const session = await request(app).post('/api/v1/auth/login').send({ email, password });
+    const token = session.body.data.accessToken;
+    await User.updateOne({ _id: user._id }, { $set: { isDeleted: true, deletedAt: new Date() } });
+    const res = await request(app).get('/api/v1/auth/me').set('Authorization', `Bearer ${token}`);
+    expect(res.status).toBe(401);
   });
 
   it('returns a generic response for unknown password reset emails', async () => {
