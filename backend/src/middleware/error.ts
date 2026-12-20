@@ -36,6 +36,13 @@ export function errorHandler(
     apiError = ApiError.conflict('A record with these unique values already exists');
   } else if (error instanceof SyntaxError && 'body' in error) {
     apiError = ApiError.badRequest('Malformed JSON body');
+  } else if (typeof error === 'object' && error !== null && (error as { name?: string }).name === 'MulterError') {
+    const code = (error as { code?: string }).code;
+    apiError = ApiError.badRequest(
+      code === 'LIMIT_FILE_SIZE' ? 'File is too large (max 8 MB)' : 'File upload failed',
+      { code },
+      'UPLOAD_ERROR',
+    );
   } else {
     apiError = ApiError.internal();
     logger.error('Unhandled error', error);
