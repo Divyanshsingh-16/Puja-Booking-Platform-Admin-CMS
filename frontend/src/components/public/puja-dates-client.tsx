@@ -160,7 +160,7 @@ export function PujaDatesClient({ locale }: { locale: string }) {
                           <Clock className="h-3.5 w-3.5 text-gold" /> {slot.startTime} – {slot.endTime}
                         </span>
                         <span className={slot.remaining > 0 ? 'text-xs text-emerald-700 dark:text-emerald-400' : 'text-xs text-muted-foreground'}>
-                          {t('remaining').replace('{count}', String(slot.remaining))}
+                          {t.raw('remaining').replace('{count}', String(slot.remaining))}
                         </span>
                       </li>
                     ))}

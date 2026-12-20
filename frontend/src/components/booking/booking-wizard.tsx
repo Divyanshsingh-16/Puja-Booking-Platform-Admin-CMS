@@ -253,7 +253,7 @@ export function BookingWizard({ locale }: { locale: string }) {
           amount: number;
           currency: string;
           keyId: string;
-        }>('/payments/create-order', { bookingId: target.id, mode: paymentMode });
+        }>('/payments/create-order', { bookingId: target.id, mode: paymentMode, phone: form.getValues('phone') });
 
         const loaded = await loadRazorpay();
         if (!loaded) throw new Error('Payment SDK could not be loaded');
@@ -548,7 +548,7 @@ export function BookingWizard({ locale }: { locale: string }) {
                                   <Clock className="h-3.5 w-3.5 text-gold" /> {item.startTime} – {item.endTime}
                                 </span>
                                 <span className="text-[11px] text-muted-foreground">
-                                  {td('remaining').replace('{count}', String(item.remaining))}
+                                  {td.raw('remaining').replace('{count}', String(item.remaining))}
                                 </span>
                               </button>
                             );
@@ -738,7 +738,7 @@ export function BookingWizard({ locale }: { locale: string }) {
                 </div>
                 <h2 className="mt-4 font-serif text-2xl font-semibold">{t('confirmationTitle')}</h2>
                 <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-muted-foreground">
-                  {t('confirmationBody').replace('{bookingId}', booking.bookingId)}
+                  {t.raw('confirmationBody').replace('{bookingId}', booking.bookingId)}
                 </p>
                 <Badge variant="gold" className="mt-3 font-mono text-sm">
                   {booking.bookingId}

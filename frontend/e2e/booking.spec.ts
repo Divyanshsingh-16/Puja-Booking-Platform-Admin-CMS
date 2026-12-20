@@ -83,6 +83,7 @@ test.describe('booking journey', () => {
     await page.getByRole('button', { name: 'Next', exact: true }).click();
 
     await expect(page.getByRole('button', { name: /08:00 – 10:00/ })).toBeVisible({ timeout: 30_000 });
+    await expect(page.getByRole('button', { name: /08:00 – 10:00/ })).toContainText(/seats remaining/i);
     await page.getByRole('button', { name: /08:00 – 10:00/ }).click();
     await page.getByRole('button', { name: 'Next', exact: true }).click();
 
@@ -97,9 +98,10 @@ test.describe('booking journey', () => {
 
     await page.getByRole('button', { name: 'Submit booking' }).click();
     await expect(page.getByText('Booking request received')).toBeVisible({ timeout: 30_000 });
-    const bookingIdText = await page.getByText(/PJ-\d{4}-[A-Z0-9]{6}/).first().textContent();
+    const bookingIdText = await page.getByText(/^PJ-\d{4}-[A-Z0-9]{6}$/).first().textContent();
     const bookingId = bookingIdText?.trim() ?? '';
     expect(bookingId).toMatch(/^PJ-\d{4}-[A-Z0-9]{6}$/);
+    await expect(page.getByText(new RegExp(`Your booking ID is ${bookingId}`))).toBeVisible();
 
     const lookup = await request.post(`${API}/bookings/lookup`, {
       data: { bookingId, phone: uniquePhone },
