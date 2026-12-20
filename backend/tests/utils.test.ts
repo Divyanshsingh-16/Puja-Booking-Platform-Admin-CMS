@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { matchesMagicBytes } from '../src/controllers/upload.controller';
 import { generateBookingId } from '../src/services/booking.service';
+import { escapeHtml } from '../src/utils/escapeHtml';
 
 const PNG = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 0]);
 const JPEG = Buffer.from([0xff, 0xd8, 0xff, 0xe0, 0, 0, 0, 0, 0, 0, 0, 0]);
@@ -42,5 +43,20 @@ describe('booking id generator', () => {
   it('is effectively unique across many calls', () => {
     const ids = new Set(Array.from({ length: 500 }, () => generateBookingId()));
     expect(ids.size).toBe(500);
+  });
+});
+
+describe('escapeHtml', () => {
+  it('escapes every dangerous character', () => {
+    expect(escapeHtml('<img src=x onerror="alert(1)">')).toBe(
+      '&lt;img src=x onerror=&quot;alert(1)&quot;&gt;',
+    );
+    expect(escapeHtml("' & < >")).toBe('&#39; &amp; &lt; &gt;');
+  });
+
+  it('handles nullish values', () => {
+    expect(escapeHtml(null)).toBe('');
+    expect(escapeHtml(undefined)).toBe('');
+    expect(escapeHtml(42)).toBe('42');
   });
 });

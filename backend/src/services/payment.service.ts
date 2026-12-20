@@ -4,6 +4,7 @@ import { logger } from '../config/logger';
 import { Booking } from '../models/Booking';
 import { Payment } from '../models/Payment';
 import { Refund } from '../models/Refund';
+import { BookingHistory } from '../models/BookingHistory';
 import { WebhookEvent } from '../models/WebhookEvent';
 import { ApiError } from '../utils/ApiError';
 import {
@@ -12,7 +13,7 @@ import {
   verifyPaymentSignature,
   verifyWebhookSignature,
 } from '../integrations/razorpay';
-import { applyPaymentToBooking } from './booking.service';
+import { applyPaymentToBooking, releaseBookingCapacity } from './booking.service';
 import { notifyBookingEvent } from './notification.service';
 import { rupeesToPaise } from './pricing.service';
 
@@ -44,12 +45,17 @@ export async function createPaymentOrder(input: CreateOrderInput) {
 
   const razorpay = getRazorpay();
   const receipt = `rcpt_${booking.bookingId}_${Date.now()}`.slice(0, 40);
-  const order = await razorpay.orders.create({
-    amount: rupeesToPaise(amount),
-    currency: 'INR',
-    receipt,
-    notes: { bookingId: booking.bookingId },
-  });
+  let order;
+  try {
+    order = await razorpay.orders.create({
+      amount: rupeesToPaise(amount),
+      currency: 'INR',
+      receipt,
+      notes: { bookingId: booking.bookingId },
+    });
+  } catch {
+    throw new ApiError(502, 'PAYMENT_GATEWAY_ERROR', 'Could not start the payment. Please try again.');
+  }
 
   const payment = await Payment.create({
     booking: booking._id,
@@ -259,7 +265,20 @@ export async function handlePaymentWebhook(
           refund.status = 'processed';
           refund.processedAt = new Date();
           await refund.save();
-          await Booking.updateOne({ _id: refund.booking }, { paymentStatus: 'refunded', status: 'refunded' });
+          await releaseBookingCapacity(String(refund.booking));
+          const booking = await Booking.findByIdAndUpdate(
+            refund.booking,
+            { $set: { paymentStatus: 'refunded', status: 'refunded' } },
+            { new: true },
+          );
+          await BookingHistory.create({
+            booking: refund.booking,
+            action: 'refund_processed',
+            fromStatus: '',
+            toStatus: booking?.status ?? 'refunded',
+            note: `₹${refund.amount}`,
+            actorLabel: 'razorpay',
+          });
           await Payment.updateOne({ _id: refund.payment }, { $inc: { refundedAmount: refund.amount } });
           await notifyAfterPayment(String(refund.booking), 'refund_processed');
         }
@@ -334,6 +353,8 @@ export async function processRefund(refundId: string, actorId: string) {
     refund.processedBy = actorId as never;
     refund.processedAt = new Date();
     await refund.save();
+    await releaseBookingCapacity(String(refund.booking));
+    await Booking.updateOne({ _id: refund.booking }, { $set: { paymentStatus: 'refunded' } });
     await Payment.updateOne({ _id: payment._id }, { $inc: { refundedAmount: refund.amount } });
     return refund;
   } catch (error) {

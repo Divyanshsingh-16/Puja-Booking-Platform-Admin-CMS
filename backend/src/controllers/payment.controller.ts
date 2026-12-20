@@ -6,6 +6,7 @@ import { ApiError } from '../utils/ApiError';
 import { asyncHandler } from '../utils/asyncHandler';
 import { buildPaginationMeta, parsePagination, sendSuccess } from '../utils/apiResponse';
 import { recordAudit } from '../utils/audit';
+import { escapeHtml } from '../utils/escapeHtml';
 import {
   createPaymentOrder,
   createRefund,
@@ -167,10 +168,10 @@ export const getReceipt = asyncHandler(async (req: Request, res: Response) => {
     ['Paid at', payment.paidAt ? new Date(payment.paidAt).toISOString() : '-'],
   ];
 
-  const html = `<!doctype html><html><head><meta charset="utf-8"><title>Receipt ${payment.receipt}</title>
+  const html = `<!doctype html><html><head><meta charset="utf-8"><title>Receipt ${escapeHtml(payment.receipt)}</title>
 <style>body{font-family:Georgia,serif;color:#30251F;background:#FFF9F0;padding:32px}main{max-width:640px;margin:0 auto;background:#fff;border:1px solid #E8D8BF;padding:32px}h1{color:#8F3028;font-size:24px}table{width:100%;border-collapse:collapse;margin-top:16px}td{padding:8px 0;border-bottom:1px solid #F3E7D2;font-size:14px}td:last-child{text-align:right}@media print{body{background:#fff;padding:0}}</style>
 </head><body><main><h1>Payment Receipt</h1><p>Pandit Ji Puja Services, Trimbakeshwar</p>
-<table>${rows.map(([label, value]) => `<tr><td>${label}</td><td>${String(value)}</td></tr>`).join('')}</table>
+<table>${rows.map(([label, value]) => `<tr><td>${escapeHtml(label)}</td><td>${escapeHtml(value)}</td></tr>`).join('')}</table>
 <p style="font-size:12px;color:#7a6a5c;margin-top:24px">This is a computer-generated receipt. Payment gateway references are authoritative.</p>
 </main></body></html>`;
   res.setHeader('Content-Type', 'text/html; charset=utf-8');
