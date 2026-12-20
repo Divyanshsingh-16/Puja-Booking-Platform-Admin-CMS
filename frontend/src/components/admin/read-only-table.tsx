@@ -8,6 +8,8 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { api } from '@/lib/api';
 import { getPath, displayValue, type Row } from './resource-manager';
+import { useAdminI18n } from '@/lib/admin-i18n';
+import { useLocale } from 'next-intl';
 
 export interface ReadOnlyColumn {
   key: string;
@@ -34,9 +36,11 @@ export function ReadOnlyTable({
   columns,
   searchable,
   pageSize = 10,
-  emptyMessage = 'No records found.',
+  emptyMessage,
   extraQuery,
 }: ReadOnlyTableProps) {
+  const { t, tr } = useAdminI18n();
+  const locale = useLocale();
   const [items, setItems] = useState<Row[]>([]);
   const [total, setTotal] = useState(0);
   const [totalPages, setTotalPages] = useState(1);
@@ -73,10 +77,10 @@ export function ReadOnlyTable({
     <div>
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h1 className="font-serif text-2xl font-semibold sm:text-3xl">{title}</h1>
-          {description ? <p className="mt-1 max-w-2xl text-sm text-muted-foreground">{description}</p> : null}
+          <h1 className="font-serif text-2xl font-semibold sm:text-3xl">{tr(title)}</h1>
+          {description ? <p className="mt-1 max-w-2xl text-sm text-muted-foreground">{tr(description)}</p> : null}
         </div>
-        <Button variant="outline" size="icon" onClick={() => void load()} aria-label="Refresh">
+        <Button variant="outline" size="icon" onClick={() => void load()} aria-label={t('common.refresh')}>
           <RefreshCw className="h-4 w-4" />
         </Button>
       </div>
@@ -91,9 +95,9 @@ export function ReadOnlyTable({
           }}
         >
           <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-          <Input value={searchInput} onChange={(event) => setSearchInput(event.target.value)} className="pl-9 pr-20" placeholder={`Search ${title.toLowerCase()}…`} />
+          <Input value={searchInput} onChange={(event) => setSearchInput(event.target.value)} className="pl-9 pr-20" placeholder={t('common.searchPlaceholder', { title: tr(title).toLowerCase() })} />
           <Button type="submit" size="sm" className="absolute right-1 top-1/2 h-8 -translate-y-1/2">
-            Search
+            {t('common.search')}
           </Button>
         </form>
       ) : null}
@@ -109,17 +113,17 @@ export function ReadOnlyTable({
           <div className="p-8 text-center">
             <p className="text-sm text-destructive">{error}</p>
             <Button variant="outline" size="sm" className="mt-3" onClick={() => void load()}>
-              Try again
+              {t('common.tryAgain')}
             </Button>
           </div>
         ) : items.length === 0 ? (
-          <p className="p-10 text-center text-sm text-muted-foreground">{emptyMessage}</p>
+          <p className="p-10 text-center text-sm text-muted-foreground">{emptyMessage ? tr(emptyMessage) : t('common.noResults')}</p>
         ) : (
           <Table>
             <TableHeader>
               <TableRow>
                 {columns.map((column) => (
-                  <TableHead key={column.key}>{column.label}</TableHead>
+                  <TableHead key={column.key}>{tr(column.label)}</TableHead>
                 ))}
               </TableRow>
             </TableHeader>
@@ -128,7 +132,7 @@ export function ReadOnlyTable({
                 <TableRow key={String(item._id ?? index)}>
                   {columns.map((column) => (
                     <TableCell key={column.key} className="max-w-[300px]">
-                      {column.render ? column.render(item) : displayValue(getPath(item, column.key))}
+                      {column.render ? column.render(item) : displayValue(getPath(item, column.key), tr, locale)}
                     </TableCell>
                   ))}
                 </TableRow>
@@ -139,15 +143,15 @@ export function ReadOnlyTable({
       </div>
 
       <div className="mt-4 flex items-center justify-between text-xs text-muted-foreground">
-        <span>{total} records</span>
+        <span>{t('common.records', { count: total })}</span>
         <div className="flex items-center gap-2">
-          <Button variant="outline" size="icon" className="h-8 w-8" disabled={page <= 1} onClick={() => setPage((value) => Math.max(1, value - 1))} aria-label="Previous page">
+          <Button variant="outline" size="icon" className="h-8 w-8" disabled={page <= 1} onClick={() => setPage((value) => Math.max(1, value - 1))} aria-label={t('common.previousPage')}>
             <ChevronLeft className="h-3.5 w-3.5" />
           </Button>
           <span>
-            {page} / {totalPages}
+            {t('common.pageOf', { page, total: totalPages })}
           </span>
-          <Button variant="outline" size="icon" className="h-8 w-8" disabled={page >= totalPages} onClick={() => setPage((value) => value + 1)} aria-label="Next page">
+          <Button variant="outline" size="icon" className="h-8 w-8" disabled={page >= totalPages} onClick={() => setPage((value) => value + 1)} aria-label={t('common.nextPage')}>
             <ChevronRight className="h-3.5 w-3.5" />
           </Button>
         </div>

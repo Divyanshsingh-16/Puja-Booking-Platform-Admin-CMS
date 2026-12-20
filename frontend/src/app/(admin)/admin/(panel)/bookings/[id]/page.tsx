@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { BOOKING_STATUSES } from '@pandit/shared';
+import { useLocale, useTranslations } from 'next-intl';
 import { ArrowLeft, Check, Download, Loader2, RefreshCcw, Save, X } from 'lucide-react';
 import { toast } from 'sonner';
 import { Badge } from '@/components/ui/badge';
@@ -16,7 +17,8 @@ import { Textarea } from '@/components/ui/textarea';
 import { api } from '@/lib/api';
 import { bookingStatusLabel, bookingStatusVariant, paymentStatusLabel } from '@/lib/booking-utils';
 import { openReceipt } from '@/lib/receipt';
-import { formatCurrency, formatDate } from '@/lib/utils';
+import { formatCurrency, formatDate, localized } from '@/lib/utils';
+import { useAdminI18n } from '@/lib/admin-i18n';
 import type { AdminBooking, CalendarDay } from '@/types/api';
 
 interface SlotOption {
@@ -29,6 +31,9 @@ interface SlotOption {
 export default function AdminBookingDetailPage() {
   const params = useParams();
   const id = params.id as string;
+  const t = useTranslations('admin.bookings.detail');
+  const locale = useLocale();
+  const { tr } = useAdminI18n();
   const [booking, setBooking] = useState<AdminBooking | null>(null);
   const [loading, setLoading] = useState(true);
   const [newStatus, setNewStatus] = useState('');
@@ -170,18 +175,18 @@ export default function AdminBookingDetailPage() {
   return (
     <div>
       <Link href="/admin/bookings" className="inline-flex items-center gap-1.5 text-xs text-muted-foreground hover:text-primary">
-        <ArrowLeft className="h-3.5 w-3.5" /> All bookings
+        <ArrowLeft className="h-3.5 w-3.5" /> {t('back')}
       </Link>
 
       <div className="mt-3 flex flex-wrap items-start justify-between gap-3">
         <div>
           <h1 className="font-mono text-xl font-semibold sm:text-2xl">{booking.bookingId}</h1>
           <p className="mt-1 text-xs text-muted-foreground">
-            Created {formatDate(booking.createdAt, 'en', 'd MMM yyyy, HH:mm')} · Source: website
+            {t('created', { date: formatDate(booking.createdAt, locale, 'd MMM yyyy, HH:mm') })}
           </p>
         </div>
         <div className="flex items-center gap-2">
-          <Badge variant={bookingStatusVariant(booking.status)}>{bookingStatusLabel(booking.status, 'en')}</Badge>
+          <Badge variant={bookingStatusVariant(booking.status)}>{bookingStatusLabel(booking.status, locale)}</Badge>
           <Badge variant="secondary">{paymentStatusLabel(booking.paymentStatus)}</Badge>
         </div>
       </div>
@@ -189,67 +194,67 @@ export default function AdminBookingDetailPage() {
       <div className="mt-5 grid gap-5 xl:grid-cols-[1fr_360px]">
         <div className="space-y-5">
           <section className="rounded-lg border bg-card p-5">
-            <h2 className="font-serif text-lg font-semibold">Puja & schedule</h2>
+            <h2 className="font-serif text-lg font-semibold">{t('pujaSchedule')}</h2>
             <dl className="mt-3 grid gap-3 text-sm sm:grid-cols-2">
               <div>
-                <dt className="text-[10px] uppercase tracking-wider text-muted-foreground">Puja</dt>
-                <dd className="mt-0.5">{booking.puja?.name?.en ?? '—'}</dd>
+                <dt className="text-[10px] uppercase tracking-wider text-muted-foreground">{tr('Puja')}</dt>
+                <dd className="mt-0.5">{booking.puja?.name ? localized(booking.puja.name, locale) : '—'}</dd>
               </div>
               <div>
-                <dt className="text-[10px] uppercase tracking-wider text-muted-foreground">Puja date</dt>
-                <dd className="mt-0.5">{booking.pujaDate ? formatDate(booking.pujaDate, 'en', 'EEEE, d MMM yyyy') : '—'}</dd>
+                <dt className="text-[10px] uppercase tracking-wider text-muted-foreground">{tr('Puja date')}</dt>
+                <dd className="mt-0.5">{booking.pujaDate ? formatDate(booking.pujaDate, locale, 'EEEE, d MMM yyyy') : '—'}</dd>
               </div>
               <div>
-                <dt className="text-[10px] uppercase tracking-wider text-muted-foreground">Time slot</dt>
+                <dt className="text-[10px] uppercase tracking-wider text-muted-foreground">{tr('Time slot')}</dt>
                 <dd className="mt-0.5">
                   {booking.slotStartTime} – {booking.slotEndTime}
                 </dd>
               </div>
               <div>
-                <dt className="text-[10px] uppercase tracking-wider text-muted-foreground">Muhurat entry</dt>
+                <dt className="text-[10px] uppercase tracking-wider text-muted-foreground">{tr('Muhurat entry')}</dt>
                 <dd className="mt-0.5 font-mono text-xs">{booking.muhuratDate?._id ?? '—'}</dd>
               </div>
             </dl>
           </section>
 
           <section className="rounded-lg border bg-card p-5">
-            <h2 className="font-serif text-lg font-semibold">Devotee</h2>
+            <h2 className="font-serif text-lg font-semibold">{t('devotee')}</h2>
             <dl className="mt-3 grid gap-3 text-sm sm:grid-cols-2">
               <div>
-                <dt className="text-[10px] uppercase tracking-wider text-muted-foreground">Name</dt>
+                <dt className="text-[10px] uppercase tracking-wider text-muted-foreground">{tr('Name')}</dt>
                 <dd className="mt-0.5">{booking.devotee.name}</dd>
               </div>
               <div>
-                <dt className="text-[10px] uppercase tracking-wider text-muted-foreground">Phone</dt>
+                <dt className="text-[10px] uppercase tracking-wider text-muted-foreground">{tr('Phone')}</dt>
                 <dd className="mt-0.5" dir="ltr">{booking.devotee.phone}</dd>
               </div>
               <div>
-                <dt className="text-[10px] uppercase tracking-wider text-muted-foreground">Email</dt>
+                <dt className="text-[10px] uppercase tracking-wider text-muted-foreground">{tr('Email')}</dt>
                 <dd className="mt-0.5 break-all">{booking.devotee.email}</dd>
               </div>
               <div>
-                <dt className="text-[10px] uppercase tracking-wider text-muted-foreground">Location</dt>
+                <dt className="text-[10px] uppercase tracking-wider text-muted-foreground">{tr('Location')}</dt>
                 <dd className="mt-0.5">
                   {[booking.devotee.city, booking.devotee.state, booking.devotee.country].filter(Boolean).join(', ')}
                 </dd>
               </div>
               <div>
-                <dt className="text-[10px] uppercase tracking-wider text-muted-foreground">Gotra</dt>
+                <dt className="text-[10px] uppercase tracking-wider text-muted-foreground">{tr('Gotra')}</dt>
                 <dd className="mt-0.5">{booking.devotee.gotra || '—'}</dd>
               </div>
               <div>
-                <dt className="text-[10px] uppercase tracking-wider text-muted-foreground">Devotees</dt>
+                <dt className="text-[10px] uppercase tracking-wider text-muted-foreground">{tr('Devotees')}</dt>
                 <dd className="mt-0.5">{booking.devotee.numberOfDevotees}</dd>
               </div>
               {booking.devotee.requirements ? (
                 <div className="sm:col-span-2">
-                  <dt className="text-[10px] uppercase tracking-wider text-muted-foreground">Requirements</dt>
+                  <dt className="text-[10px] uppercase tracking-wider text-muted-foreground">{tr('Requirements')}</dt>
                   <dd className="mt-0.5 whitespace-pre-line text-muted-foreground">{booking.devotee.requirements}</dd>
                 </div>
               ) : null}
               {booking.devotee.specialInstructions ? (
                 <div className="sm:col-span-2">
-                  <dt className="text-[10px] uppercase tracking-wider text-muted-foreground">Special instructions</dt>
+                  <dt className="text-[10px] uppercase tracking-wider text-muted-foreground">{tr('Special instructions')}</dt>
                   <dd className="mt-0.5 whitespace-pre-line text-muted-foreground">{booking.devotee.specialInstructions}</dd>
                 </div>
               ) : null}
@@ -257,39 +262,39 @@ export default function AdminBookingDetailPage() {
           </section>
 
           <section className="rounded-lg border bg-card p-5">
-            <h2 className="font-serif text-lg font-semibold">Amounts</h2>
+            <h2 className="font-serif text-lg font-semibold">{t('amounts')}</h2>
             <dl className="mt-3 space-y-1.5 text-sm">
               <div className="flex justify-between">
-                <dt className="text-muted-foreground">Puja price</dt>
+                <dt className="text-muted-foreground">{tr('Puja price')}</dt>
                 <dd>{formatCurrency(booking.amount.pujaPrice)}</dd>
               </div>
               <div className="flex justify-between">
-                <dt className="text-muted-foreground">Coupon discount</dt>
+                <dt className="text-muted-foreground">{tr('Coupon discount')}</dt>
                 <dd>− {formatCurrency(booking.amount.couponDiscount)}</dd>
               </div>
               <div className="flex justify-between font-medium">
-                <dt>Total</dt>
+                <dt>{tr('Total')}</dt>
                 <dd>{formatCurrency(booking.amount.totalAmount)}</dd>
               </div>
               <div className="flex justify-between">
-                <dt className="text-muted-foreground">Advance required</dt>
+                <dt className="text-muted-foreground">{tr('Advance required')}</dt>
                 <dd>{formatCurrency(booking.amount.advanceAmount)}</dd>
               </div>
               <div className="flex justify-between">
-                <dt className="text-muted-foreground">Paid</dt>
+                <dt className="text-muted-foreground">{tr('Paid')}</dt>
                 <dd>{formatCurrency(booking.amount.paidAmount)}</dd>
               </div>
               <div className="flex justify-between">
-                <dt className="text-muted-foreground">Balance</dt>
+                <dt className="text-muted-foreground">{tr('Balance')}</dt>
                 <dd>{formatCurrency(booking.amount.balanceAmount)}</dd>
               </div>
             </dl>
           </section>
 
           <section className="rounded-lg border bg-card p-5">
-            <h2 className="font-serif text-lg font-semibold">Payments</h2>
+            <h2 className="font-serif text-lg font-semibold">{t('payments')}</h2>
             {!booking.payments || booking.payments.length === 0 ? (
-              <p className="mt-2 text-sm text-muted-foreground">No payment attempts recorded.</p>
+              <p className="mt-2 text-sm text-muted-foreground">{t('noPayments')}</p>
             ) : (
               <ul className="mt-3 divide-y text-sm">
                 {booking.payments.map((payment) => (
@@ -303,7 +308,7 @@ export default function AdminBookingDetailPage() {
                       </p>
                     </div>
                     <Button variant="outline" size="sm" onClick={() => void openReceipt(payment._id)}>
-                      <Download className="h-3.5 w-3.5" /> Receipt
+                      <Download className="h-3.5 w-3.5" /> {tr('Receipt')}
                     </Button>
                   </li>
                 ))}
@@ -314,12 +319,12 @@ export default function AdminBookingDetailPage() {
           {booking.rescheduleRequest && booking.rescheduleRequest.status !== 'none' ? (
             <section className="rounded-lg border border-gold/40 bg-gold/5 p-5">
               <h2 className="flex items-center gap-2 font-serif text-lg font-semibold">
-                <RefreshCcw className="h-4 w-4 text-gold" /> Reschedule request
+                <RefreshCcw className="h-4 w-4 text-gold" /> {t('reschedule')}
               </h2>
               <p className="mt-2 text-sm">
-                Status: <strong>{booking.rescheduleRequest.status}</strong>
+                {t('rescheduleStatus')} <strong>{booking.rescheduleRequest.status}</strong>
                 {booking.rescheduleRequest.requestedDate
-                  ? ` · Requested ${formatDate(booking.rescheduleRequest.requestedDate, 'en', 'd MMM yyyy')}`
+                  ? ` · ${t('requested', { date: formatDate(booking.rescheduleRequest.requestedDate, locale, 'd MMM yyyy') })}`
                   : ''}
               </p>
               <p className="mt-1 text-xs text-muted-foreground">{booking.rescheduleRequest.reason}</p>
@@ -328,19 +333,19 @@ export default function AdminBookingDetailPage() {
                 <div className="mt-4">
                   {slots.length === 0 ? (
                     <Button size="sm" variant="outline" onClick={() => void loadSlots()} disabled={slotsLoading}>
-                      {slotsLoading ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <RefreshCcw className="h-3.5 w-3.5" />} Load available slots
+                      {slotsLoading ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <RefreshCcw className="h-3.5 w-3.5" />} {t('loadSlots')}
                     </Button>
                   ) : (
                     <div className="space-y-2">
-                      <Label>New time slot</Label>
+                      <Label>{t('newSlot')}</Label>
                       <Select value={selectedSlot} onValueChange={setSelectedSlot}>
                         <SelectTrigger>
-                          <SelectValue placeholder="Select a slot" />
+                          <SelectValue placeholder={t('selectSlot')} />
                         </SelectTrigger>
                         <SelectContent>
                           {slots.map((slot) => (
                             <SelectItem key={slot.id} value={slot.id}>
-                              {slot.startTime} – {slot.endTime} ({slot.remaining} left)
+                              {slot.startTime} – {slot.endTime} ({t('slotsLeft', { count: slot.remaining })})
                             </SelectItem>
                           ))}
                         </SelectContent>
@@ -349,10 +354,10 @@ export default function AdminBookingDetailPage() {
                   )}
                   <div className="mt-3 flex gap-2">
                     <Button size="sm" onClick={() => void approveReschedule()} disabled={rescheduling || !selectedSlot}>
-                      {rescheduling ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Check className="h-3.5 w-3.5" />} Approve
+                      {rescheduling ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Check className="h-3.5 w-3.5" />} {t('approve')}
                     </Button>
                     <Button size="sm" variant="outline" onClick={() => void rejectReschedule()} disabled={rescheduling}>
-                      <X className="h-3.5 w-3.5" /> Reject
+                      <X className="h-3.5 w-3.5" /> {t('reject')}
                     </Button>
                   </div>
                 </div>
@@ -361,7 +366,7 @@ export default function AdminBookingDetailPage() {
           ) : null}
 
           <section className="rounded-lg border bg-card p-5">
-            <h2 className="font-serif text-lg font-semibold">History</h2>
+            <h2 className="font-serif text-lg font-semibold">{t('history')}</h2>
             <ol className="mt-3 space-y-3">
               {(booking.history ?? []).map((entry) => (
                 <li key={entry._id} className="relative border-l border-gold/30 pl-4 text-sm">
@@ -369,23 +374,23 @@ export default function AdminBookingDetailPage() {
                   <p className="font-medium">{entry.action.replace(/_/g, ' ')}</p>
                   <p className="text-xs text-muted-foreground">
                     {entry.fromStatus ? `${entry.fromStatus} → ` : ''}
-                    {entry.toStatus || '—'} · {entry.actorLabel} · {formatDate(entry.createdAt, 'en', 'd MMM yyyy HH:mm')}
+                    {entry.toStatus || '—'} · {entry.actorLabel} · {formatDate(entry.createdAt, locale, 'd MMM yyyy HH:mm')}
                   </p>
                   {entry.note ? <p className="mt-0.5 text-xs text-muted-foreground">{entry.note}</p> : null}
                 </li>
               ))}
-              {(booking.history ?? []).length === 0 ? <p className="text-sm text-muted-foreground">No history entries.</p> : null}
+              {(booking.history ?? []).length === 0 ? <p className="text-sm text-muted-foreground">{t('noHistory')}</p> : null}
             </ol>
           </section>
         </div>
 
         <aside className="space-y-5">
           <section className="rounded-lg border bg-card p-5">
-            <h2 className="font-serif text-lg font-semibold">Update status</h2>
-            <p className="mt-1 text-[11px] text-muted-foreground">Transitions are validated by the API. Confirmation requires the required payment (or the gateway to be disabled).</p>
+            <h2 className="font-serif text-lg font-semibold">{t('updateStatus')}</h2>
+            <p className="mt-1 text-[11px] text-muted-foreground">{t('updateStatusHint')}</p>
             <div className="mt-3 space-y-3">
               <div>
-                <Label>New status</Label>
+                <Label>{t('newStatus')}</Label>
                 <Select value={newStatus} onValueChange={setNewStatus}>
                   <SelectTrigger>
                     <SelectValue />
@@ -393,38 +398,38 @@ export default function AdminBookingDetailPage() {
                   <SelectContent>
                     {BOOKING_STATUSES.map((status) => (
                       <SelectItem key={status} value={status}>
-                        {bookingStatusLabel(status, 'en')}
+                        {bookingStatusLabel(status, locale)}
                       </SelectItem>
                     ))}
                   </SelectContent>
                 </Select>
               </div>
               <div>
-                <Label>Note (optional)</Label>
+                <Label>{t('noteOptional')}</Label>
                 <Textarea value={statusNote} onChange={(event) => setStatusNote(event.target.value)} rows={2} />
               </div>
               <Button className="w-full" onClick={() => void updateStatus()} disabled={updating || newStatus === booking.status}>
-                {updating ? <Loader2 className="h-4 w-4 animate-spin" /> : <Check className="h-4 w-4" />} Apply status
+                {updating ? <Loader2 className="h-4 w-4 animate-spin" /> : <Check className="h-4 w-4" />} {t('applyStatus')}
               </Button>
             </div>
           </section>
 
           <section className="rounded-lg border bg-card p-5">
-            <h2 className="font-serif text-lg font-semibold">Internal notes</h2>
-            <p className="mt-1 text-[11px] text-muted-foreground">Never shown to customers.</p>
+            <h2 className="font-serif text-lg font-semibold">{t('internalNotes')}</h2>
+            <p className="mt-1 text-[11px] text-muted-foreground">{t('internalNotesHint')}</p>
             <Textarea className="mt-3" rows={5} value={adminNotes} onChange={(event) => setAdminNotes(event.target.value)} />
             <Button variant="outline" size="sm" className="mt-3 w-full" onClick={() => void saveNotes()} disabled={savingNotes}>
-              {savingNotes ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Save className="h-3.5 w-3.5" />} Save notes
+              {savingNotes ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Save className="h-3.5 w-3.5" />} {t('saveNotes')}
             </Button>
           </section>
 
           <section className="rounded-lg border bg-card p-5 text-xs text-muted-foreground">
-            <p className="font-medium text-foreground">Customer</p>
+            <p className="font-medium text-foreground">{t('customer')}</p>
             <Separator className="my-2" />
             <p>{booking.customer?.name ?? booking.devotee.name}</p>
             <p dir="ltr">{booking.customer?.phone ?? booking.devotee.phone}</p>
             <p className="break-all">{booking.customer?.email ?? booking.devotee.email}</p>
-            <p className="mt-2">Total bookings: {booking.customer?.totalBookings ?? '—'}</p>
+            <p className="mt-2">{t('totalBookings')}: {booking.customer?.totalBookings ?? '—'}</p>
           </section>
         </aside>
       </div>

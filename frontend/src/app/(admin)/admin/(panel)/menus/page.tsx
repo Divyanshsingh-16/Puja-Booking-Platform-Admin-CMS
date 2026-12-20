@@ -10,6 +10,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { api } from '@/lib/api';
 import type { MenuItem } from '@/types/api';
+import { useAdminI18n } from '@/lib/admin-i18n';
 
 const LOCATIONS = [
   { key: 'header', label: 'Header' },
@@ -20,6 +21,7 @@ const LOCATIONS = [
 type LocationKey = (typeof LOCATIONS)[number]['key'];
 
 export default function AdminMenusPage() {
+  const { tr } = useAdminI18n();
   const [location, setLocation] = useState<LocationKey>('header');
   const [menus, setMenus] = useState<Record<LocationKey, MenuItem[]> | null>(null);
   const [saving, setSaving] = useState(false);
@@ -88,7 +90,7 @@ export default function AdminMenusPage() {
     <div>
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h1 className="font-serif text-2xl font-semibold sm:text-3xl">Navigation</h1>
+          <h1 className="font-serif text-2xl font-semibold sm:text-3xl">{tr('Navigation')}</h1>
           <p className="mt-1 text-sm text-muted-foreground">Public header and footer menus. Internal paths are locale-prefixed automatically.</p>
         </div>
         <Button onClick={() => void save()} disabled={saving || !menus}>

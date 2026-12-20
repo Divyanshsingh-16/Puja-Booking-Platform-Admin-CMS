@@ -10,6 +10,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { api } from '@/lib/api';
 import { formatCurrency, formatDate } from '@/lib/utils';
+import { useAdminI18n } from '@/lib/admin-i18n';
 
 interface RefundRow {
   _id: string;
@@ -33,6 +34,7 @@ const STATUS_VARIANT: Record<string, 'warning' | 'success' | 'destructive' | 'mu
 };
 
 export default function AdminRefundsPage() {
+  const { tr } = useAdminI18n();
   const [items, setItems] = useState<RefundRow[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -79,7 +81,7 @@ export default function AdminRefundsPage() {
     <div>
       <div className="flex items-start justify-between gap-4">
         <div>
-          <h1 className="font-serif text-2xl font-semibold sm:text-3xl">Refunds</h1>
+          <h1 className="font-serif text-2xl font-semibold sm:text-3xl">{tr('Refunds')}</h1>
           <p className="mt-1 text-sm text-muted-foreground">
             Refunds are only processed through the payment gateway when it is configured. Nothing is marked refunded manually.
           </p>

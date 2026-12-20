@@ -11,6 +11,8 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Switch } from '@/components/ui/switch';
 import { Textarea } from '@/components/ui/textarea';
 import { api } from '@/lib/api';
+import { useTranslations } from 'next-intl';
+import { useAdminI18n } from '@/lib/admin-i18n';
 import type { IntegrationStatus } from '@/types/api';
 
 interface Bilingual {
@@ -95,6 +97,8 @@ function BilingualInput({
 }
 
 export default function AdminSettingsPage() {
+  const t = useTranslations('admin.settings');
+  const { tr } = useAdminI18n();
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [business, setBusiness] = useState<BusinessSettings>(DEFAULT_BUSINESS);
@@ -132,22 +136,22 @@ export default function AdminSettingsPage() {
         if (settings.analytics) setAnalytics((current) => ({ ...current, ...settings.analytics }));
         setIntegrations(integrationsRes.data);
       })
-      .catch((err: unknown) => toast.error(err instanceof Error ? err.message : 'Could not load settings'))
+      .catch((err: unknown) => toast.error(err instanceof Error ? err.message : t('loadFailed')))
       .finally(() => {
         if (!ignore) setLoading(false);
       });
     return () => {
       ignore = true;
     };
-  }, []);
+  }, [t]);
 
   async function save() {
     setSaving(true);
     try {
       await api.put('/settings', { business, announcement, booking, analytics });
-      toast.success('Settings saved');
+      toast.success(t('saved'));
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'Save failed');
+      toast.error(err instanceof Error ? err.message : t('saveFailed'));
     } finally {
       setSaving(false);
     }
@@ -167,41 +171,41 @@ export default function AdminSettingsPage() {
     <div className="max-w-4xl">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="font-serif text-2xl font-semibold sm:text-3xl">Settings</h1>
-          <p className="mt-1 text-sm text-muted-foreground">Business identity, booking rules and integration status.</p>
+          <h1 className="font-serif text-2xl font-semibold sm:text-3xl">{t('title')}</h1>
+          <p className="mt-1 text-sm text-muted-foreground">{t('subtitle')}</p>
         </div>
         <Button onClick={() => void save()} disabled={saving}>
-          {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />} Save settings
+          {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />} {t('save')}
         </Button>
       </div>
 
       <section className="mt-6 rounded-lg border bg-card p-5">
-        <h2 className="font-serif text-xl font-semibold">Business identity</h2>
-        <p className="mt-1 text-xs text-muted-foreground">Use real client information only. Empty fields are hidden on the public site.</p>
+        <h2 className="font-serif text-xl font-semibold">{t('businessIdentity')}</h2>
+        <p className="mt-1 text-xs text-muted-foreground">{t('businessHint')}</p>
         <div className="mt-4 grid gap-4">
-          <BilingualInput label="Business name" value={business.name} onChange={(value) => setBusiness({ ...business, name: value })} />
-          <BilingualInput label="Tagline" value={business.tagline} onChange={(value) => setBusiness({ ...business, tagline: value })} />
+          <BilingualInput label={tr('Business name')} value={business.name} onChange={(value) => setBusiness({ ...business, name: value })} />
+          <BilingualInput label={tr('Tagline')} value={business.tagline} onChange={(value) => setBusiness({ ...business, tagline: value })} />
           <div className="grid gap-4 sm:grid-cols-3">
             <div>
-              <Label>Phone</Label>
+              <Label>{tr('Phone')}</Label>
               <Input value={business.phone} onChange={(event) => setBusiness({ ...business, phone: event.target.value })} dir="ltr" />
             </div>
             <div>
-              <Label>WhatsApp</Label>
+              <Label>{tr('WhatsApp')}</Label>
               <Input value={business.whatsapp} onChange={(event) => setBusiness({ ...business, whatsapp: event.target.value })} dir="ltr" />
             </div>
             <div>
-              <Label>Email</Label>
+              <Label>{tr('Email')}</Label>
               <Input value={business.email} onChange={(event) => setBusiness({ ...business, email: event.target.value })} dir="ltr" />
             </div>
           </div>
-          <BilingualInput label="Address" value={business.address} onChange={(value) => setBusiness({ ...business, address: value })} textarea />
+          <BilingualInput label={tr('Address')} value={business.address} onChange={(value) => setBusiness({ ...business, address: value })} textarea />
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
-              <Label>Google Maps URL</Label>
+              <Label>{tr('Google Maps URL')}</Label>
               <Input value={business.mapsUrl} onChange={(event) => setBusiness({ ...business, mapsUrl: event.target.value })} />
             </div>
-            <BilingualInput label="Working hours" value={business.workingHours} onChange={(value) => setBusiness({ ...business, workingHours: value })} />
+            <BilingualInput label={tr('Working hours')} value={business.workingHours} onChange={(value) => setBusiness({ ...business, workingHours: value })} />
           </div>
           <div className="grid gap-4 sm:grid-cols-4">
             {(['facebook', 'instagram', 'youtube', 'twitter'] as const).map((network) => (
@@ -218,60 +222,60 @@ export default function AdminSettingsPage() {
       </section>
 
       <section className="mt-5 rounded-lg border bg-card p-5">
-        <h2 className="font-serif text-xl font-semibold">Announcement bar</h2>
+        <h2 className="font-serif text-xl font-semibold">{t('announcement')}</h2>
         <div className="mt-3 flex items-center gap-3">
           <Switch checked={announcement.enabled} onCheckedChange={(checked) => setAnnouncement({ ...announcement, enabled: checked })} />
-          <span className="text-sm">Show announcement on the public website</span>
+          <span className="text-sm">{t('announcementToggle')}</span>
         </div>
         <div className="mt-4 grid gap-4">
-          <BilingualInput label="Announcement text" value={announcement.text} onChange={(value) => setAnnouncement({ ...announcement, text: value })} />
+          <BilingualInput label={tr('Announcement text')} value={announcement.text} onChange={(value) => setAnnouncement({ ...announcement, text: value })} />
           <div>
-            <Label>Link (optional)</Label>
+            <Label>{tr('Link (optional)')}</Label>
             <Input value={announcement.link} onChange={(event) => setAnnouncement({ ...announcement, link: event.target.value })} placeholder="/puja-dates" />
           </div>
         </div>
       </section>
 
       <section className="mt-5 rounded-lg border bg-card p-5">
-        <h2 className="font-serif text-xl font-semibold">Booking rules</h2>
+        <h2 className="font-serif text-xl font-semibold">{t('bookingRules')}</h2>
         <div className="mt-4 grid gap-4 sm:grid-cols-2">
           <div>
-            <Label>Advance percentage</Label>
+            <Label>{tr('Advance percentage')}</Label>
             <Input type="number" min={0} max={100} value={booking.advancePercentage} onChange={(event) => setBooking({ ...booking, advancePercentage: Number(event.target.value) })} />
           </div>
           <div>
-            <Label>Max devotees per booking</Label>
+            <Label>{tr('Max devotees per booking')}</Label>
             <Input type="number" min={1} max={50} value={booking.maxDevoteesPerBooking} onChange={(event) => setBooking({ ...booking, maxDevoteesPerBooking: Number(event.target.value) })} />
           </div>
           <div className="flex items-center gap-3 rounded-md border p-3">
             <Switch checked={booking.allowGuestCheckout} onCheckedChange={(checked) => setBooking({ ...booking, allowGuestCheckout: checked })} />
-            <span className="text-sm">Allow guest checkout</span>
+            <span className="text-sm">{t('allowGuest')}</span>
           </div>
           <div className="flex items-center gap-3 rounded-md border p-3">
             <Switch checked={booking.requireAdminApproval} onCheckedChange={(checked) => setBooking({ ...booking, requireAdminApproval: checked })} />
-            <span className="text-sm">Require admin approval</span>
+            <span className="text-sm">{t('requireApproval')}</span>
           </div>
-          <BilingualInput label="Cancellation policy text" value={booking.cancellationPolicy} onChange={(value) => setBooking({ ...booking, cancellationPolicy: value })} textarea />
+          <BilingualInput label={tr('Cancellation policy text')} value={booking.cancellationPolicy} onChange={(value) => setBooking({ ...booking, cancellationPolicy: value })} textarea />
         </div>
       </section>
 
       <section className="mt-5 rounded-lg border bg-card p-5">
-        <h2 className="font-serif text-xl font-semibold">Analytics</h2>
+        <h2 className="font-serif text-xl font-semibold">{t('analytics')}</h2>
         <div className="mt-4 grid gap-4 sm:grid-cols-2">
           <div>
-            <Label>Google Analytics measurement ID</Label>
+            <Label>{tr('Google Analytics measurement ID')}</Label>
             <Input value={analytics.googleAnalyticsId} onChange={(event) => setAnalytics({ ...analytics, googleAnalyticsId: event.target.value })} placeholder="G-XXXXXXX" />
           </div>
           <div>
-            <Label>Search Console verification</Label>
+            <Label>{tr('Search Console verification')}</Label>
             <Input value={analytics.searchConsoleVerification} onChange={(event) => setAnalytics({ ...analytics, searchConsoleVerification: event.target.value })} />
           </div>
         </div>
       </section>
 
       <section className="mt-5 rounded-lg border bg-card p-5">
-        <h2 className="font-serif text-xl font-semibold">Integration status</h2>
-        <p className="mt-1 text-xs text-muted-foreground">Credentials are environment variables only - never stored in the database or shown here.</p>
+        <h2 className="font-serif text-xl font-semibold">{t('integrationStatus')}</h2>
+        <p className="mt-1 text-xs text-muted-foreground">{t('integrationHint')}</p>
         <div className="mt-4 grid gap-3 sm:grid-cols-2">
           {integrations
             ? Object.entries(integrations).map(([key, entry]) => (
@@ -280,11 +284,11 @@ export default function AdminSettingsPage() {
                     <p className="text-sm font-medium">{entry.label}</p>
                     {entry.configured ? (
                       <Badge variant="success" className="gap-1">
-                        <CheckCircle2 className="h-3 w-3" /> Configured
+                        <CheckCircle2 className="h-3 w-3" /> {t('configured')}
                       </Badge>
                     ) : (
                       <Badge variant="warning" className="gap-1">
-                        <XCircle className="h-3 w-3" /> Not configured
+                        <XCircle className="h-3 w-3" /> {t('notConfigured')}
                       </Badge>
                     )}
                   </div>

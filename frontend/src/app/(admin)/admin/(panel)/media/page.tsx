@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Skeleton } from '@/components/ui/skeleton';
 import { API_URL, getAccessToken } from '@/lib/api';
+import { useAdminI18n } from '@/lib/admin-i18n';
 
 interface MediaRow {
   _id: string;
@@ -24,6 +25,7 @@ interface UploadResult {
 }
 
 export default function AdminMediaPage() {
+  const { tr } = useAdminI18n();
   const fileRef = useRef<HTMLInputElement>(null);
   const [uploading, setUploading] = useState(false);
   const [result, setResult] = useState<UploadResult | null>(null);
@@ -78,7 +80,7 @@ export default function AdminMediaPage() {
 
   return (
     <div>
-      <h1 className="font-serif text-2xl font-semibold sm:text-3xl">Media Library</h1>
+      <h1 className="font-serif text-2xl font-semibold sm:text-3xl">{tr('Media Library')}</h1>
       <p className="mt-1 max-w-2xl text-sm text-muted-foreground">
         Upload images and videos. Cloudinary is used when configured; otherwise files are stored locally in development only.
       </p>

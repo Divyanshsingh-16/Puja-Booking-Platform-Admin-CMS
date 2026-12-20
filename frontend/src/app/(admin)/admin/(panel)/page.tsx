@@ -28,13 +28,14 @@ import {
   Users,
   Wallet,
 } from 'lucide-react';
+import { useLocale, useTranslations } from 'next-intl';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { StatCard } from '@/components/admin/stat-card';
 import { api } from '@/lib/api';
 import { bookingStatusVariant, bookingStatusLabel } from '@/lib/booking-utils';
-import { formatCurrency, formatDate } from '@/lib/utils';
+import { formatCurrency, formatDate, localized } from '@/lib/utils';
 import type { DashboardReport } from '@/types/api';
 
 const PIE_COLORS = [
@@ -46,6 +47,8 @@ const PIE_COLORS = [
 ];
 
 export default function AdminDashboardPage() {
+  const locale = useLocale();
+  const t = useTranslations('admin.dashboard');
   const [data, setData] = useState<DashboardReport | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -102,7 +105,7 @@ export default function AdminDashboardPage() {
     revenue: item.revenue,
   }));
   const statusData = charts.statusDistribution.map((item) => ({
-    name: bookingStatusLabel(item._id, 'en'),
+    name: bookingStatusLabel(item._id, locale),
     value: item.count,
   }));
 
@@ -110,36 +113,36 @@ export default function AdminDashboardPage() {
     <div>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="font-serif text-2xl font-semibold sm:text-3xl">Dashboard</h1>
-          <p className="mt-1 text-sm text-muted-foreground">Bookings, payments and activity at a glance.</p>
+          <h1 className="font-serif text-2xl font-semibold sm:text-3xl">{t('title')}</h1>
+          <p className="mt-1 text-sm text-muted-foreground">{t('subtitle')}</p>
         </div>
         <Button variant="outline" size="sm" onClick={() => void load()}>
-          <RefreshCw className="h-3.5 w-3.5" /> Refresh
+          <RefreshCw className="h-3.5 w-3.5" /> {t('refresh')}
         </Button>
       </div>
 
       <div className="mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <StatCard label="Total bookings" value={summary.totalBookings} icon={ClipboardList} />
-        <StatCard label="Today's bookings" value={summary.todayBookings} icon={CalendarCheck} tone="gold" />
-        <StatCard label="Pending review" value={summary.pendingBookings} icon={Loader2} tone="warning" />
-        <StatCard label="Confirmed" value={summary.confirmedBookings} icon={CalendarDays} tone="success" />
-        <StatCard label="Completed" value={summary.completedBookings} icon={TrendingUp} tone="success" />
-        <StatCard label="Cancelled / rejected" value={summary.cancelledBookings} icon={Users} />
-        <StatCard label="Total revenue" value={formatCurrency(summary.totalRevenue)} icon={IndianRupee} tone="gold" />
-        <StatCard label="Pending payments" value={summary.pendingPayments} icon={Wallet} tone="warning" />
+        <StatCard label={t('totalBookings')} value={summary.totalBookings} icon={ClipboardList} />
+        <StatCard label={t('todayBookings')} value={summary.todayBookings} icon={CalendarCheck} tone="gold" />
+        <StatCard label={t('pendingReview')} value={summary.pendingBookings} icon={Loader2} tone="warning" />
+        <StatCard label={t('confirmed')} value={summary.confirmedBookings} icon={CalendarDays} tone="success" />
+        <StatCard label={t('completed')} value={summary.completedBookings} icon={TrendingUp} tone="success" />
+        <StatCard label={t('cancelledRejected')} value={summary.cancelledBookings} icon={Users} />
+        <StatCard label={t('totalRevenue')} value={formatCurrency(summary.totalRevenue)} icon={IndianRupee} tone="gold" />
+        <StatCard label={t('pendingPayments')} value={summary.pendingPayments} icon={Wallet} tone="warning" />
       </div>
 
       {summary.upcomingPujaDates === 0 ? (
         <p className="mt-4 rounded-md border border-gold/30 bg-gold/5 p-3 text-xs text-muted-foreground">
-          No published Muhurat dates are upcoming. Add dates in <Link href="/admin/muhurat" className="underline">Muhurat Calendar</Link> so devotees can book.
+          {t('noUpcomingDates')} <Link href="/admin/muhurat" className="underline">{t('muhuratCalendar')}</Link> {t('noUpcomingDatesSuffix')}
         </p>
       ) : null}
 
       <div className="mt-6 grid gap-4 lg:grid-cols-2">
         <div className="rounded-lg border bg-card p-4 sm:p-5">
-          <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Monthly bookings</p>
+          <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">{t('monthlyBookings')}</p>
           {monthly.length === 0 ? (
-            <p className="py-16 text-center text-sm text-muted-foreground">No bookings yet.</p>
+            <p className="py-16 text-center text-sm text-muted-foreground">{t('noBookings')}</p>
           ) : (
             <div className="mt-4 h-64">
               <ResponsiveContainer width="100%" height="100%">
@@ -156,9 +159,9 @@ export default function AdminDashboardPage() {
         </div>
 
         <div className="rounded-lg border bg-card p-4 sm:p-5">
-          <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Monthly revenue (₹)</p>
+          <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">{t('monthlyRevenue')}</p>
           {monthly.length === 0 ? (
-            <p className="py-16 text-center text-sm text-muted-foreground">No revenue recorded yet.</p>
+            <p className="py-16 text-center text-sm text-muted-foreground">{t('noRevenue')}</p>
           ) : (
             <div className="mt-4 h-64">
               <ResponsiveContainer width="100%" height="100%">
@@ -175,13 +178,13 @@ export default function AdminDashboardPage() {
         </div>
 
         <div className="rounded-lg border bg-card p-4 sm:p-5">
-          <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Puja-wise bookings</p>
+          <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">{t('pujaWiseBookings')}</p>
           {charts.pujaDistribution.length === 0 ? (
-            <p className="py-16 text-center text-sm text-muted-foreground">No bookings yet.</p>
+            <p className="py-16 text-center text-sm text-muted-foreground">{t('noBookings')}</p>
           ) : (
             <div className="mt-4 h-64">
               <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={charts.pujaDistribution.map((item) => ({ name: item.name?.en ?? 'Unknown', count: item.count }))} layout="vertical">
+                <BarChart data={charts.pujaDistribution.map((item) => ({ name: item.name ? localized(item.name, locale) || 'Unknown' : 'Unknown', count: item.count }))} layout="vertical">
                   <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
                   <XAxis type="number" fontSize={11} allowDecimals={false} stroke="hsl(var(--muted-foreground))" />
                   <YAxis type="category" dataKey="name" width={120} fontSize={10} stroke="hsl(var(--muted-foreground))" />
@@ -194,9 +197,9 @@ export default function AdminDashboardPage() {
         </div>
 
         <div className="rounded-lg border bg-card p-4 sm:p-5">
-          <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Booking status distribution</p>
+          <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">{t('statusDistribution')}</p>
           {statusData.length === 0 ? (
-            <p className="py-16 text-center text-sm text-muted-foreground">No bookings yet.</p>
+            <p className="py-16 text-center text-sm text-muted-foreground">{t('noBookings')}</p>
           ) : (
             <div className="mt-4 h-64">
               <ResponsiveContainer width="100%" height="100%">
@@ -218,13 +221,13 @@ export default function AdminDashboardPage() {
       <div className="mt-6 grid gap-4 xl:grid-cols-[1.4fr_1fr]">
         <div className="rounded-lg border bg-card">
           <div className="flex items-center justify-between border-b px-4 py-3">
-            <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Recent bookings</p>
+            <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">{t('recentBookings')}</p>
             <Link href="/admin/bookings" className="text-xs text-primary hover:underline">
-              View all
+              {t('viewAll')}
             </Link>
           </div>
           {data.recentBookings.length === 0 ? (
-            <p className="p-8 text-center text-sm text-muted-foreground">No bookings yet.</p>
+            <p className="p-8 text-center text-sm text-muted-foreground">{t('noBookings')}</p>
           ) : (
             <ul className="divide-y">
               {data.recentBookings.map((booking) => (
@@ -234,12 +237,12 @@ export default function AdminDashboardPage() {
                       {booking.bookingId}
                     </Link>
                     <p className="truncate text-xs text-muted-foreground">
-                      {booking.devotee?.name} · {booking.puja?.name?.en ?? 'Puja'}
+                      {booking.devotee?.name} · {booking.puja?.name ? localized(booking.puja.name, locale) : 'Puja'}
                     </p>
                   </div>
                   <div className="flex items-center gap-2">
-                    <span className="text-xs text-muted-foreground">{formatDate(booking.pujaDate, 'en', 'd MMM')}</span>
-                    <Badge variant={bookingStatusVariant(booking.status)}>{bookingStatusLabel(booking.status, 'en')}</Badge>
+                    <span className="text-xs text-muted-foreground">{formatDate(booking.pujaDate, locale, 'd MMM')}</span>
+                    <Badge variant={bookingStatusVariant(booking.status)}>{bookingStatusLabel(booking.status, locale)}</Badge>
                   </div>
                 </li>
               ))}
@@ -250,10 +253,10 @@ export default function AdminDashboardPage() {
         <div className="space-y-4">
           <div className="rounded-lg border bg-card">
             <div className="border-b px-4 py-3">
-              <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Recent customers</p>
+              <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">{t('recentCustomers')}</p>
             </div>
             {data.recentCustomers.length === 0 ? (
-              <p className="p-6 text-center text-sm text-muted-foreground">No customers yet.</p>
+              <p className="p-6 text-center text-sm text-muted-foreground">{t('noCustomers')}</p>
             ) : (
               <ul className="divide-y">
                 {data.recentCustomers.map((customer) => (
@@ -270,17 +273,17 @@ export default function AdminDashboardPage() {
 
           <div className="rounded-lg border bg-card">
             <div className="border-b px-4 py-3">
-              <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Recent activity</p>
+              <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">{t('recentActivity')}</p>
             </div>
             {data.recentActivities.length === 0 ? (
-              <p className="p-6 text-center text-sm text-muted-foreground">No activity yet.</p>
+              <p className="p-6 text-center text-sm text-muted-foreground">{t('noActivity')}</p>
             ) : (
               <ul className="divide-y">
                 {data.recentActivities.map((activity) => (
                   <li key={activity._id} className="px-4 py-2.5 text-xs">
                     <span className="font-medium">{activity.action}</span> · {activity.resource}
                     <p className="mt-0.5 text-muted-foreground">
-                      {activity.actorEmail} · {formatDate(activity.createdAt, 'en', 'd MMM HH:mm')}
+                      {activity.actorEmail} · {formatDate(activity.createdAt, locale, 'd MMM HH:mm')}
                     </p>
                   </li>
                 ))}

@@ -15,6 +15,8 @@ import { Switch } from '@/components/ui/switch';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Textarea } from '@/components/ui/textarea';
 import { api } from '@/lib/api';
+import { useAdminI18n } from '@/lib/admin-i18n';
+import { useLocale } from 'next-intl';
 
 export type Row = Record<string, unknown>;
 
@@ -92,15 +94,19 @@ export function labelFromDate(item: Row): string {
   return String(item.date ?? '').slice(0, 10);
 }
 
-export function displayValue(value: unknown): ReactNode {  if (value === null || value === undefined || value === '') return <span className="text-muted-foreground">—</span>;
-  if (typeof value === 'boolean') return <Badge variant={value ? 'success' : 'muted'}>{value ? 'Yes' : 'No'}</Badge>;
+export function displayValue(value: unknown, tr?: (text: string) => string, locale = 'en'): ReactNode {  if (value === null || value === undefined || value === '') return <span className="text-muted-foreground">—</span>;
+  if (typeof value === 'boolean')
+    return (
+      <Badge variant={value ? 'success' : 'muted'}>{tr ? tr(value ? 'Yes' : 'No') : value ? 'Yes' : 'No'}</Badge>
+    );
   if (Array.isArray(value)) return `${value.length} item(s)`;
   if (typeof value === 'object') {
     const record = value as Row;
     if (typeof record.en === 'string' || typeof record.hi === 'string') {
-      return String(record.en || record.hi || '—');
+      const preferred = locale === 'hi' ? record.hi : record.en;
+      return String(preferred || record.en || record.hi || '—');
     }
-    if (record.name) return displayValue(record.name);
+    if (record.name) return displayValue(record.name, tr, locale);
     return <span className="text-muted-foreground">{String(record._id ?? 'Object')}</span>;
   }
   if (typeof value === 'string' && /^\d{4}-\d{2}-\d{2}T/.test(value)) return value.slice(0, 10);
@@ -135,6 +141,8 @@ function valueFromItem(field: ResourceField, item: Row): unknown {
 
 /** Generic, fully functional admin CRUD screen driven by a per-resource config. */
 export function ResourceManager({ config }: { config: ResourceConfig }) {
+  const { t, tr } = useAdminI18n();
+  const locale = useLocale();
   const idKey = config.idKey ?? '_id';
   const pageSize = config.pageSize ?? 10;
   const [items, setItems] = useState<Row[]>([]);
@@ -263,7 +271,7 @@ export function ResourceManager({ config }: { config: ResourceConfig }) {
       const value = formValues[field.name];
       const empty = value === '' || value === null || value === undefined;
       if (empty || (field.type === 'bilingual' && !(value as { en?: string }).en)) {
-        toast.error(`${field.label} is required`);
+        toast.error(`${tr(field.label)} - ${t('common.required')}`);
         return;
       }
     }
@@ -275,15 +283,15 @@ export function ResourceManager({ config }: { config: ResourceConfig }) {
         : `${config.endpoint}/${String(editing?.[idKey])}`;
       if (editing) {
         await api.patch(itemPath, payload);
-        toast.success(`${config.title} updated`);
+        toast.success(`${tr(config.title)} ${t('common.updated')}`);
       } else {
         await api.post(config.endpoint, payload);
-        toast.success(`${config.title} created`);
+        toast.success(`${tr(config.title)} ${t('common.created')}`);
       }
       setDialogOpen(false);
       await load();
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'Save failed');
+      toast.error(err instanceof Error ? err.message : t('common.saveFailed'));
     } finally {
       setSaving(false);
     }
@@ -297,11 +305,11 @@ export function ResourceManager({ config }: { config: ResourceConfig }) {
         ? config.itemEndpoint(String(deleteTarget[idKey]))
         : `${config.endpoint}/${String(deleteTarget[idKey])}`;
       await api.delete(itemPath);
-      toast.success(`${config.title} deleted`);
+      toast.success(`${tr(config.title)} ${t('common.deleted')}`);
       setDeleteTarget(null);
       await load();
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'Delete failed');
+      toast.error(err instanceof Error ? err.message : t('common.deleteFailed'));
     } finally {
       setDeleting(false);
     }
@@ -324,7 +332,7 @@ export function ResourceManager({ config }: { config: ResourceConfig }) {
         return (
           <Select value={String(value ?? '')} onValueChange={(next) => setValue(field.name, next)}>
             <SelectTrigger>
-              <SelectValue placeholder={field.placeholder ?? 'Select…'} />
+              <SelectValue placeholder={field.placeholder ? tr(field.placeholder) : t('common.select')} />
             </SelectTrigger>
             <SelectContent>
               {options.map((option) => (
@@ -347,7 +355,7 @@ export function ResourceManager({ config }: { config: ResourceConfig }) {
       case 'password':
         return <Input type="password" autoComplete="new-password" value={String(value ?? '')} onChange={(event) => setValue(field.name, event.target.value)} />;
       case 'tags':
-        return <Input value={String(value ?? '')} placeholder="comma, separated, tags" onChange={(event) => setValue(field.name, event.target.value)} />;
+        return <Input value={String(value ?? '')} placeholder={t('common.commaTags')} onChange={(event) => setValue(field.name, event.target.value)} />;
       case 'bilingual':
       case 'bilingual-textarea': {
         const record = (value ?? { en: '', hi: '' }) as { en?: string; hi?: string };
@@ -355,7 +363,7 @@ export function ResourceManager({ config }: { config: ResourceConfig }) {
         return (
           <div className="grid gap-2 sm:grid-cols-2">
             <div>
-              <p className="mb-1 text-[10px] uppercase tracking-wider text-muted-foreground">English</p>
+              <p className="mb-1 text-[10px] uppercase tracking-wider text-muted-foreground">{t('common.english')}</p>
               <Field
                 value={record.en ?? ''}
                 onChange={(event) =>
@@ -364,7 +372,7 @@ export function ResourceManager({ config }: { config: ResourceConfig }) {
               />
             </div>
             <div>
-              <p className="mb-1 text-[10px] uppercase tracking-wider text-muted-foreground">हिन्दी</p>
+              <p className="mb-1 text-[10px] uppercase tracking-wider text-muted-foreground">{t('common.hindi')}</p>
               <Field
                 value={record.hi ?? ''}
                 onChange={(event) =>
@@ -387,16 +395,16 @@ export function ResourceManager({ config }: { config: ResourceConfig }) {
     <div>
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h1 className="font-serif text-2xl font-semibold sm:text-3xl">{config.title}</h1>
-          {config.description ? <p className="mt-1 max-w-2xl text-sm text-muted-foreground">{config.description}</p> : null}
+          <h1 className="font-serif text-2xl font-semibold sm:text-3xl">{tr(config.title)}</h1>
+          {config.description ? <p className="mt-1 max-w-2xl text-sm text-muted-foreground">{tr(config.description)}</p> : null}
         </div>
         <div className="flex items-center gap-2">
-          <Button variant="outline" size="icon" onClick={() => void load()} aria-label="Refresh">
+          <Button variant="outline" size="icon" onClick={() => void load()} aria-label={t('common.refresh')}>
             <RefreshCw className="h-4 w-4" />
           </Button>
           {config.canCreate !== false ? (
             <Button onClick={openCreate}>
-              <Plus className="h-4 w-4" /> New
+              <Plus className="h-4 w-4" /> {t('common.new')}
             </Button>
           ) : null}
         </div>
@@ -415,11 +423,11 @@ export function ResourceManager({ config }: { config: ResourceConfig }) {
           <Input
             value={searchInput}
             onChange={(event) => setSearchInput(event.target.value)}
-            placeholder={`Search ${config.title.toLowerCase()}…`}
+            placeholder={t('common.searchPlaceholder', { title: tr(config.title).toLowerCase() })}
             className="pl-9 pr-20"
           />
           <Button type="submit" size="sm" className="absolute right-1 top-1/2 h-8 -translate-y-1/2">
-            Search
+            {t('common.search')}
           </Button>
         </form>
       ) : null}
@@ -435,36 +443,39 @@ export function ResourceManager({ config }: { config: ResourceConfig }) {
           <div className="p-8 text-center">
             <p className="text-sm text-destructive">{error}</p>
             <Button variant="outline" size="sm" className="mt-3" onClick={() => void load()}>
-              Try again
+              {t('common.tryAgain')}
             </Button>
           </div>
         ) : items.length === 0 ? (
           <div className="p-10 text-center text-sm text-muted-foreground">
-            {config.emptyMessage ?? 'No records yet.'}
+            {config.emptyMessage ? tr(config.emptyMessage) : t('common.noRecords')}
           </div>
         ) : (
           <Table>
             <TableHeader>
               <TableRow>
                 {columns.map((column) => (
-                  <TableHead key={column.key}>{column.label}</TableHead>
+                  <TableHead key={column.key}>{tr(column.label)}</TableHead>
                 ))}
-                {hasActions ? <TableHead className="w-24 text-right">Actions</TableHead> : null}
+                {hasActions ? <TableHead className="w-24 text-right">{t('common.actions')}</TableHead> : null}
               </TableRow>
             </TableHeader>
             <TableBody>
               {items.map((item) => (
                 <TableRow key={String(item[idKey])}>
-                  {columns.map((column) => (
-                    <TableCell key={column.key} className="max-w-[260px]">
-                      {column.render ? column.render(item) : displayValue(getPath(item, column.key))}
-                    </TableCell>
-                  ))}
+                  {columns.map((column) => {
+                    const rendered = column.render ? column.render(item) : displayValue(getPath(item, column.key), tr, locale);
+                    return (
+                      <TableCell key={column.key} className="max-w-[260px]">
+                        {typeof rendered === 'string' ? tr(rendered) : rendered}
+                      </TableCell>
+                    );
+                  })}
                   {hasActions ? (
                     <TableCell className="text-right">
                       <div className="flex justify-end gap-1">
                         {config.canEdit !== false ? (
-                          <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => openEdit(item)} aria-label="Edit">
+                          <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => openEdit(item)} aria-label={t('common.edit')}>
                             <Pencil className="h-3.5 w-3.5" />
                           </Button>
                         ) : null}
@@ -474,7 +485,7 @@ export function ResourceManager({ config }: { config: ResourceConfig }) {
                             size="icon"
                             className="h-8 w-8 text-destructive"
                             onClick={() => setDeleteTarget(item)}
-                            aria-label="Delete"
+                            aria-label={t('common.delete')}
                           >
                             <Trash2 className="h-3.5 w-3.5" />
                           </Button>
@@ -490,17 +501,15 @@ export function ResourceManager({ config }: { config: ResourceConfig }) {
       </div>
 
       <div className="mt-4 flex items-center justify-between text-xs text-muted-foreground">
-        <span>
-          {total} record{total === 1 ? '' : 's'}
-        </span>
+        <span>{t('common.records', { count: total })}</span>
         <div className="flex items-center gap-2">
-          <Button variant="outline" size="icon" className="h-8 w-8" disabled={page <= 1} onClick={() => setPage((value) => Math.max(1, value - 1))} aria-label="Previous page">
+          <Button variant="outline" size="icon" className="h-8 w-8" disabled={page <= 1} onClick={() => setPage((value) => Math.max(1, value - 1))} aria-label={t('common.previousPage')}>
             <ChevronLeft className="h-3.5 w-3.5" />
           </Button>
           <span>
-            {page} / {totalPages}
+            {t('common.pageOf', { page, total: totalPages })}
           </span>
-          <Button variant="outline" size="icon" className="h-8 w-8" disabled={page >= totalPages} onClick={() => setPage((value) => value + 1)} aria-label="Next page">
+          <Button variant="outline" size="icon" className="h-8 w-8" disabled={page >= totalPages} onClick={() => setPage((value) => value + 1)} aria-label={t('common.nextPage')}>
             <ChevronRight className="h-3.5 w-3.5" />
           </Button>
         </div>
@@ -510,9 +519,11 @@ export function ResourceManager({ config }: { config: ResourceConfig }) {
         <DialogContent className="max-w-2xl">
           <DialogHeader>
             <DialogTitle>
-              {editing ? `Edit ${config.title}` : `New ${config.title}`}
+              {editing
+                ? t('common.editTitle', { title: tr(config.title) })
+                : t('common.newTitle', { title: tr(config.title) })}
             </DialogTitle>
-            <DialogDescription>Changes are validated by the API before saving.</DialogDescription>
+            <DialogDescription>{t('common.validatedByApi')}</DialogDescription>
           </DialogHeader>
           <form onSubmit={submit} className="space-y-4">
             <div className="grid gap-4">
@@ -522,22 +533,23 @@ export function ResourceManager({ config }: { config: ResourceConfig }) {
                   <div key={field.name}>
                     {field.type !== 'boolean' ? (
                       <Label className="mb-1.5 block">
-                        {field.label}
+                        {tr(field.label)}
                         {field.required ? <span className="ml-1 text-destructive">*</span> : null}
                       </Label>
                     ) : null}
                     {renderInput(field)}
-                    {field.helper ? <p className="mt-1 text-[11px] text-muted-foreground">{field.helper}</p> : null}
+                    {field.helper ? <p className="mt-1 text-[11px] text-muted-foreground">{tr(field.helper)}</p> : null}
                   </div>
                 );
               })}
             </div>
             <DialogFooter>
               <Button type="button" variant="outline" onClick={() => setDialogOpen(false)}>
-                Cancel
+                {t('common.cancel')}
               </Button>
               <Button type="submit" disabled={saving}>
-                {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : null} Save
+                {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : null}{' '}
+                {saving ? t('common.saving') : t('common.save')}
               </Button>
             </DialogFooter>
           </form>
@@ -547,15 +559,15 @@ export function ResourceManager({ config }: { config: ResourceConfig }) {
       <AlertDialog open={Boolean(deleteTarget)} onOpenChange={(open) => !open && setDeleteTarget(null)}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Delete this record?</AlertDialogTitle>
+            <AlertDialogTitle>{t('common.deleteTitle')}</AlertDialogTitle>
             <AlertDialogDescription>
-              This action archives the record (soft delete). It can be restored from the database by an administrator.
+              {t('common.deleteBody')}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogCancel>{t('common.cancel')}</AlertDialogCancel>
             <AlertDialogAction className="bg-destructive text-destructive-foreground" onClick={() => void confirmDelete()} disabled={deleting}>
-              {deleting ? 'Deleting…' : 'Delete'}
+              {deleting ? t('common.deleting') : t('common.delete')}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

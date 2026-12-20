@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
 import { api } from '@/lib/api';
+import { useAdminI18n } from '@/lib/admin-i18n';
 
 interface RoleEntry {
   name: string;
@@ -13,6 +14,7 @@ interface RoleEntry {
 }
 
 export default function AdminRolesPage() {
+  const { tr } = useAdminI18n();
   const [roles, setRoles] = useState<RoleEntry[] | null>(null);
   const [error, setError] = useState('');
 
@@ -28,7 +30,7 @@ export default function AdminRolesPage() {
 
   return (
     <div>
-      <h1 className="font-serif text-2xl font-semibold sm:text-3xl">Roles & Permissions</h1>
+      <h1 className="font-serif text-2xl font-semibold sm:text-3xl">{tr('Roles & Permissions')}</h1>
       <p className="mt-1 max-w-2xl text-sm text-muted-foreground">
         Permissions are enforced by the backend API on every protected request. Hiding a menu item is never the only
         protection.

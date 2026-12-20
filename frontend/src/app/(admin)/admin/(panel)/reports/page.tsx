@@ -8,6 +8,7 @@ import { Label } from '@/components/ui/label';
 import { Skeleton } from '@/components/ui/skeleton';
 import { StatCard } from '@/components/admin/stat-card';
 import { api } from '@/lib/api';
+import { useAdminI18n } from '@/lib/admin-i18n';
 import { formatCurrency } from '@/lib/utils';
 
 interface RevenueReport {
@@ -17,6 +18,7 @@ interface RevenueReport {
 }
 
 export default function AdminReportsPage() {
+  const { tr } = useAdminI18n();
   const [from, setFrom] = useState('');
   const [to, setTo] = useState('');
   const [report, setReport] = useState<RevenueReport | null>(null);
@@ -49,7 +51,7 @@ export default function AdminReportsPage() {
 
   return (
     <div>
-      <h1 className="font-serif text-2xl font-semibold sm:text-3xl">Reports</h1>
+      <h1 className="font-serif text-2xl font-semibold sm:text-3xl">{tr('Reports')}</h1>
       <p className="mt-1 text-sm text-muted-foreground">Revenue figures are based on recorded gateway/manual payments - not estimates.</p>
 
       <div className="mt-5 flex flex-wrap items-end gap-3">
