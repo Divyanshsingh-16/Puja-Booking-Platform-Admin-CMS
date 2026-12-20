@@ -48,10 +48,37 @@ describe('role based access control', () => {
     expect((await request(app).get('/api/v1/payments/admin/all').set('Authorization', `Bearer ${content}`)).status).toBe(403);
   });
 
+  it('enforces strong passwords for staff accounts', async () => {
+    const token = await adminToken(app);
+    const weak = await request(app)
+      .post('/api/v1/admin-users')
+      .set('Authorization', `Bearer ${token}`)
+      .send({ name: 'Weak Admin', email: 'weak@example.com', password: 'password', role: 'booking_manager' });
+    expect(weak.status).toBe(422);
+
+    const strong = await request(app)
+      .post('/api/v1/admin-users')
+      .set('Authorization', `Bearer ${token}`)
+      .send({ name: 'Strong Admin', email: 'strong@example.com', password: 'StrongPass123!', role: 'booking_manager' });
+    expect(strong.status).toBe(201);
+  });
+
   it('gives the super admin unrestricted access', async () => {
     const token = await adminToken(app, 'super_admin');
     expect((await request(app).get('/api/v1/settings').set('Authorization', `Bearer ${token}`)).status).toBe(200);
     expect((await request(app).get('/api/v1/audit-logs').set('Authorization', `Bearer ${token}`)).status).toBe(200);
     expect((await request(app).get('/api/v1/admin-users').set('Authorization', `Bearer ${token}`)).status).toBe(200);
+  });
+
+  it('does not reflect unknown CORS origins', async () => {
+    const res = await request(app).get('/api/v1/pujas').set('Origin', 'https://evil.example');
+    expect(res.headers['access-control-allow-origin']).toBeUndefined();
+  });
+
+  it('sets security headers and hides the framework', async () => {
+    const res = await request(app).get('/api/v1/pujas');
+    expect(res.headers['x-content-type-options']).toBe('nosniff');
+    expect(res.headers['x-powered-by']).toBeUndefined();
+    expect(res.headers['x-frame-options']).toBeTruthy();
   });
 });

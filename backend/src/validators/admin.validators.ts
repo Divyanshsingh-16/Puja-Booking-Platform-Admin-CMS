@@ -1,11 +1,11 @@
 import { z } from 'zod';
 import { ADMIN_ROLES } from '@pandit/shared';
-import { bilingualSchema, emailSchema } from './common.validators';
+import { bilingualSchema, emailSchema, optionalSafeLinkSchema, safeExternalUrlSchema, strongPasswordSchema } from './common.validators';
 
 export const createAdminUserSchema = z.object({
   name: z.string().trim().min(2).max(120),
   email: emailSchema,
-  password: z.string().min(8).max(128),
+  password: strongPasswordSchema,
   role: z.enum(ADMIN_ROLES),
   phone: z.string().trim().max(20).optional(),
 });
@@ -18,7 +18,7 @@ export const updateAdminUserSchema = z.object({
 });
 
 export const resetAdminPasswordSchema = z.object({
-  password: z.string().min(8).max(128),
+  password: strongPasswordSchema,
 });
 
 export const updateSettingsSchema = z
@@ -31,14 +31,14 @@ export const updateSettingsSchema = z
         whatsapp: z.string().max(30).optional(),
         email: z.string().max(200).optional(),
         address: bilingualSchema.optional(),
-        mapsUrl: z.string().max(500).optional(),
+        mapsUrl: safeExternalUrlSchema.optional(),
         workingHours: bilingualSchema.optional(),
         social: z
           .object({
-            facebook: z.string().max(300).optional(),
-            instagram: z.string().max(300).optional(),
-            youtube: z.string().max(300).optional(),
-            twitter: z.string().max(300).optional(),
+            facebook: safeExternalUrlSchema.optional(),
+            instagram: safeExternalUrlSchema.optional(),
+            youtube: safeExternalUrlSchema.optional(),
+            twitter: safeExternalUrlSchema.optional(),
           })
           .partial()
           .optional(),
@@ -49,7 +49,7 @@ export const updateSettingsSchema = z
       .object({
         enabled: z.boolean().optional(),
         text: bilingualSchema.optional(),
-        link: z.string().max(500).optional(),
+        link: optionalSafeLinkSchema,
       })
       .partial()
       .optional(),

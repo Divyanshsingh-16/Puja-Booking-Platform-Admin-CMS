@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import {
+  safeLinkSchema,
   bilingualRequiredSchema,
   bilingualSchema,
   emailSchema,
@@ -83,7 +84,7 @@ export const updatePageSchema = createPageSchema.partial();
 
 export const menuItemSchema = z.object({
   label: bilingualRequiredSchema,
-  url: z.string().min(1).max(300),
+  url: safeLinkSchema,
   isExternal: z.boolean().optional(),
   sortOrder: z.coerce.number().int().optional(),
   isActive: z.boolean().optional(),
@@ -105,6 +106,16 @@ export const submitTestimonialSchema = z.object({
 });
 
 export const moderateTestimonialSchema = z.object({
+  isApproved: z.boolean().optional(),
+  isFeatured: z.boolean().optional(),
+});
+
+/** Whitelists editable fields - verification and booking linkage stay server-controlled. */
+export const adminUpdateTestimonialSchema = z.object({
+  name: z.string().trim().min(2).max(120).optional(),
+  location: z.string().trim().max(120).optional(),
+  rating: z.coerce.number().int().min(1).max(5).optional(),
+  message: bilingualSchema.optional(),
   isApproved: z.boolean().optional(),
   isFeatured: z.boolean().optional(),
 });

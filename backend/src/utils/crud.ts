@@ -101,6 +101,8 @@ export function createPublicListHandler(options: {
   defaultSort?: Record<string, 1 | -1>;
   searchFields?: string[];
   extraFilter?: (req: Request) => Record<string, unknown>;
+  /** Restricts fields returned publicly (privacy). */
+  select?: string;
 }): RequestHandler {
   return asyncHandler(async (req, res) => {
     const { page, limit, skip } = parsePagination(req.query);
@@ -111,6 +113,7 @@ export function createPublicListHandler(options: {
       filter.$or = options.searchFields.map((field) => ({ [field]: { $regex: safe, $options: 'i' } }));
     }
     const query = options.model.find(filter).sort(options.defaultSort ?? { createdAt: -1 }).skip(skip).limit(limit);
+    if (options.select) query.select(options.select);
     if (options.populate) query.populate(options.populate);
     const [items, total] = await Promise.all([query.lean(), options.model.countDocuments(filter)]);
     sendSuccess(res, items, { meta: buildPaginationMeta(page, limit, total) });

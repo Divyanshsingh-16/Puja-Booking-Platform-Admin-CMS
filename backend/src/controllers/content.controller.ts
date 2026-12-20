@@ -120,12 +120,14 @@ export const updateMenu = asyncHandler(async (req: Request, res: Response) => {
 
 /* ------------------------------- testimonials ----------------------------- */
 
-export const testimonialAdmin = createCrudControllers({ model: Testimonial, resource: 'testimonial' });
+export const testimonialAdmin = createCrudControllers({ model: Testimonial, resource: 'testimonial', softDelete: false });
 
 export const publicTestimonials = createPublicListHandler({
   model: Testimonial,
   baseFilter: { isApproved: true },
   defaultSort: { isFeatured: -1, createdAt: -1 },
+  // Never expose booking/admin references publicly.
+  select: 'name location rating message isVerified isFeatured createdAt',
 });
 
 export const submitTestimonial = asyncHandler(async (req: Request, res: Response) => {
@@ -181,7 +183,7 @@ export const moderateTestimonial = asyncHandler(async (req: Request, res: Respon
 
 /* --------------------------------- coupons -------------------------------- */
 
-export const couponAdmin = createCrudControllers({ model: Coupon, resource: 'coupon', searchFields: ['code'] });
+export const couponAdmin = createCrudControllers({ model: Coupon, resource: 'coupon', searchFields: ['code'], softDelete: false });
 
 export const validateCoupon = asyncHandler(async (req: Request, res: Response) => {
   const { code, amount } = req.body as { code: string; amount: number };
@@ -213,4 +215,5 @@ export const enquiryAdmin = createCrudControllers({
   resource: 'enquiry',
   searchFields: ['name', 'email', 'phone', 'subject'],
   defaultSort: { createdAt: -1 },
+  softDelete: false,
 });

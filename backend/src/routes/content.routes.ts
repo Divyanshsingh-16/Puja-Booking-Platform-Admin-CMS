@@ -44,6 +44,7 @@ import {
   updateFaqSchema,
   updateGallerySchema,
   updateMenuSchema,
+  adminUpdateTestimonialSchema,
   updatePageSchema,
 } from '../validators/content.validators';
 import { z } from 'zod';
@@ -109,7 +110,7 @@ menuRouter.get('/:location', getMenu);
 export const testimonialRouter = Router();
 testimonialRouter.get('/admin/all', ...contentRead, testimonialAdmin.list);
 testimonialRouter.patch('/admin/:id/moderate', ...contentRead, validate({ body: moderateTestimonialSchema }), moderateTestimonial);
-testimonialRouter.patch('/admin/:id', ...contentRead, testimonialAdmin.update);
+testimonialRouter.patch('/admin/:id', ...contentRead, validate({ body: adminUpdateTestimonialSchema }), testimonialAdmin.update);
 testimonialRouter.delete('/admin/:id', ...contentWrite, testimonialAdmin.remove);
 testimonialRouter.post('/', validate({ body: submitTestimonialSchema }), submitTestimonial);
 testimonialRouter.get('/', publicTestimonials);
