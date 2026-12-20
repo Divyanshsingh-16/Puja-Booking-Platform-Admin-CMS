@@ -25,10 +25,10 @@ export default function AdminLoginPage() {
         </div>
       </div>
 
-      <div className="relative hidden overflow-hidden border-l border-gold/25 bg-surface lg:block">
+      <div className="relative hidden overflow-hidden border-l border-border bg-card lg:block">
         <div className="absolute inset-0 mandala-bg opacity-80" aria-hidden />
         <div className="relative flex h-full flex-col items-center justify-center gap-6 p-12 text-center">
-          <p className="font-hindi-serif text-8xl text-primary/90">ॐ</p>
+          <p className="font-hindi-serif text-8xl text-gold">ॐ</p>
           <div className="gold-rule" aria-hidden />
           <p className="max-w-sm font-serif text-2xl leading-9 text-foreground/80">
             “Service to devotees is service to the divine.”

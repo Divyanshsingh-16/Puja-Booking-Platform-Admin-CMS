@@ -28,7 +28,7 @@ export function PublicFooter({ business, footerMenu, legalMenu }: PublicFooterPr
   ].filter((social) => Boolean(social.href));
 
   return (
-    <footer className="relative mt-10 overflow-hidden border-t border-gold/25 bg-surface">
+    <footer className="relative mt-10 overflow-hidden border-t border-border bg-secondary">
       <div className="pointer-events-none absolute inset-0 mandala-bg opacity-60" aria-hidden />
       <div className="container-page relative py-14">
         <div className="grid gap-10 md:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1.2fr]">
@@ -57,11 +57,11 @@ export function PublicFooter({ business, footerMenu, legalMenu }: PublicFooterPr
           </div>
 
           <div>
-            <h3 className="text-xs font-semibold uppercase tracking-[0.22em] text-gold">{t('quickLinks')}</h3>
+            <h3 className="text-xs font-semibold uppercase tracking-[0.22em] text-foreground">{t('quickLinks')}</h3>
             <ul className="mt-4 space-y-2.5 text-sm">
               {footerMenu.map((item) => (
                 <li key={item.url + item.label.en}>
-                  <Link href={item.url} className="text-foreground/75 transition hover:text-primary">
+                  <Link href={item.url} className="text-muted-foreground transition hover:text-primary">
                     {localized(item.label, locale)}
                   </Link>
                 </li>
@@ -70,11 +70,11 @@ export function PublicFooter({ business, footerMenu, legalMenu }: PublicFooterPr
           </div>
 
           <div>
-            <h3 className="text-xs font-semibold uppercase tracking-[0.22em] text-gold">{t('legal')}</h3>
+            <h3 className="text-xs font-semibold uppercase tracking-[0.22em] text-foreground">{t('legal')}</h3>
             <ul className="mt-4 space-y-2.5 text-sm">
               {legalMenu.map((item) => (
                 <li key={item.url + item.label.en}>
-                  <Link href={item.url} className="text-foreground/75 transition hover:text-primary">
+                  <Link href={item.url} className="text-muted-foreground transition hover:text-primary">
                     {localized(item.label, locale)}
                   </Link>
                 </li>
@@ -83,8 +83,8 @@ export function PublicFooter({ business, footerMenu, legalMenu }: PublicFooterPr
           </div>
 
           <div>
-            <h3 className="text-xs font-semibold uppercase tracking-[0.22em] text-gold">{t('contact')}</h3>
-            <ul className="mt-4 space-y-3 text-sm text-foreground/75">
+            <h3 className="text-xs font-semibold uppercase tracking-[0.22em] text-foreground">{t('contact')}</h3>
+            <ul className="mt-4 space-y-3 text-sm text-muted-foreground">
               {business.phone ? (
                 <li>
                   <a href={`tel:${business.phone.replace(/[^+0-9]/g, '')}`} className="flex items-start gap-2.5 hover:text-primary">
@@ -118,7 +118,7 @@ export function PublicFooter({ business, footerMenu, legalMenu }: PublicFooterPr
           </div>
         </div>
 
-        <div className="mt-12 flex flex-col items-center justify-between gap-4 border-t border-border/70 pt-6 text-xs text-muted-foreground sm:flex-row">
+        <div className="mt-12 flex flex-col items-center justify-between gap-4 border-t border-border pt-6 text-xs text-muted-foreground sm:flex-row">
           <p>
             © {year} {localized(business.name, locale)}. {t('rights')}
           </p>

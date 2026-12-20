@@ -24,9 +24,9 @@ export function AnnouncementBar({ announcement }: { announcement?: PublicSetting
   if (!text) return null;
 
   return (
-    <div className="relative z-50 border-b border-gold/20 bg-primary text-primary-foreground">
+    <div className="relative z-50 border-b border-primary-foreground/20 bg-primary text-primary-foreground">
       <div className="container-page flex items-center justify-center gap-2 py-2 pr-8 text-center text-xs sm:text-sm">
-        <Megaphone className="h-3.5 w-3.5 shrink-0 text-gold" aria-hidden />
+        <Megaphone className="h-3.5 w-3.5 shrink-0 text-primary-foreground/80" aria-hidden />
         {announcement.link ? (
           <Link href={announcement.link} className="hover:underline">
             {text}

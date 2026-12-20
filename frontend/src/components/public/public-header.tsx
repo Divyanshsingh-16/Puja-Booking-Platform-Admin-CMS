@@ -33,7 +33,7 @@ export function PublicHeader({ menu, businessName, tagline, phone, whatsapp }: P
   };
 
   return (
-    <header className="sticky top-0 z-40 border-b border-border/60 bg-background/85 backdrop-blur-md supports-[backdrop-filter]:bg-background/70">
+    <header className="sticky top-0 z-40 border-b border-border bg-card/95 backdrop-blur-md supports-[backdrop-filter]:bg-card/90">
       <div className="container-page flex h-16 items-center justify-between gap-4 lg:h-20">
         <Link href="/" className="group flex shrink-0 items-center gap-2.5" aria-label={localized(businessName, locale)}>
           <Logo className="h-9 w-9 transition-transform duration-500 group-hover:rotate-6 lg:h-11 lg:w-11" />

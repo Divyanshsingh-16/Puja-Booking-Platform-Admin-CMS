@@ -23,14 +23,14 @@ export function AuthShell({ title, subtitle, children, footer }: AuthShellProps)
         {footer ? <div className="mt-6 text-sm text-muted-foreground">{footer}</div> : null}
       </div>
 
-      <div className="relative hidden min-h-[420px] overflow-hidden rounded-lg border border-gold/30 bg-surface lg:block">
+      <div className="relative hidden min-h-[420px] overflow-hidden rounded-lg border border-border bg-card lg:block">
         <div className="absolute inset-0 mandala-bg opacity-80" aria-hidden />
         <span className="temple-corner temple-corner-tl" aria-hidden />
         <span className="temple-corner temple-corner-tr" aria-hidden />
         <span className="temple-corner temple-corner-bl" aria-hidden />
         <span className="temple-corner temple-corner-br" aria-hidden />
         <div className="relative flex h-full flex-col items-center justify-center gap-5 p-10 text-center">
-          <p className="font-hindi-serif text-7xl text-primary/90">ॐ</p>
+          <p className="font-hindi-serif text-7xl text-gold">ॐ</p>
           <div className="gold-rule" aria-hidden />
           <p className="max-w-xs font-serif text-xl leading-8 text-foreground/80">
             “May every ritual be performed with devotion, and every devotee be received with care.”

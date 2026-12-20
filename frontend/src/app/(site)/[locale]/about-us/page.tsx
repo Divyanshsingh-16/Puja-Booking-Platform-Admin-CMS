@@ -46,7 +46,7 @@ export default async function AboutPage({ params }: Props) {
           <div className="temple-frame relative aspect-[4/5] overflow-hidden rounded-sm bg-background">
             <div className="flex h-full flex-col items-center justify-center gap-4 mandala-bg p-8 text-center">
               <div className="flex h-24 w-24 items-center justify-center rounded-full border border-gold/50 bg-background/80">
-                <Flame className="h-11 w-11 text-primary" strokeWidth={1.1} />
+                <Flame className="h-11 w-11 text-gold" strokeWidth={1.1} />
               </div>
               <p className="font-serif text-2xl font-semibold">पंडित जी</p>
               <Badge variant="gold">{tc('sampleContent')}</Badge>

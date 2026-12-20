@@ -21,7 +21,7 @@ export function AdminHeader() {
   const { setTheme, theme } = useTheme();
 
   return (
-    <header className="sticky top-0 z-20 flex h-16 items-center justify-between gap-4 border-b bg-background/85 px-4 backdrop-blur sm:px-6">
+    <header className="sticky top-0 z-20 flex h-16 items-center justify-between gap-4 border-b bg-card/95 px-4 backdrop-blur sm:px-6">
       <div>
         <p className="text-[10px] uppercase tracking-[0.24em] text-gold">Administration</p>
         <p className="font-serif text-lg font-semibold leading-tight">Puja Services Console</p>
