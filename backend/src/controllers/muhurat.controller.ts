@@ -54,7 +54,7 @@ export const adminGetMuhurat = asyncHandler(async (req: Request, res: Response) 
 export const createMuhurat = asyncHandler(async (req: Request, res: Response) => {
   const body = req.body as Record<string, unknown> & { date: Date };
   const date = toDayStart(body.date);
-  const existing = await MuhuratDate.findOne({ date });
+  const existing = await MuhuratDate.findOne({ date, isDeleted: false });
   if (existing) throw ApiError.conflict('A muhurat entry already exists for this date', 'DATE_EXISTS');
   const muhurat = await MuhuratDate.create({ ...body, date });
   await recordAudit(req, { action: 'create', resource: 'muhurat', resourceId: String(muhurat._id), after: muhurat.toObject() });
@@ -104,7 +104,7 @@ export const bulkImportMuhurats = asyncHandler(async (req: Request, res: Respons
   let updated = 0;
   for (const item of items) {
     const date = toDayStart(item.date as Date);
-    const existing = await MuhuratDate.findOne({ date });
+    const existing = await MuhuratDate.findOne({ date, isDeleted: false });
     const data = { ...item, date, ...(publish ? { isPublished: true } : {}) };
     delete (data as Record<string, unknown>).date;
     if (existing) {

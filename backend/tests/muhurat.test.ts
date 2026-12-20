@@ -127,4 +127,25 @@ describe('muhurat and calendar API', () => {
     const res = await request(app).get('/api/v1/calendar?year=abc&month=13');
     expect(res.status).toBe(422);
   });
+
+  it('allows recreating a date after soft deletion', async () => {
+    const token = await adminToken(app);
+    const date = futureDate(60);
+    const created = await request(app)
+      .post('/api/v1/muhurat')
+      .set('Authorization', `Bearer ${token}`)
+      .send({ date, capacity: 2, status: 'available' });
+    expect(created.status).toBe(201);
+
+    const deleted = await request(app)
+      .delete(`/api/v1/muhurat/${created.body.data._id}`)
+      .set('Authorization', `Bearer ${token}`);
+    expect(deleted.status).toBe(200);
+
+    const again = await request(app)
+      .post('/api/v1/muhurat')
+      .set('Authorization', `Bearer ${token}`)
+      .send({ date, capacity: 2, status: 'available' });
+    expect(again.status).toBe(201);
+  });
 });
