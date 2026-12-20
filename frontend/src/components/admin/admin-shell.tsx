@@ -2,12 +2,14 @@
 
 import { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
+import { useTranslations } from 'next-intl';
 import { useAuth } from '@/lib/auth-context';
 import { AdminSidebar } from './admin-sidebar';
 import { AdminHeader } from './admin-header';
 import { Loader2 } from 'lucide-react';
 
 export function AdminShell({ children }: { children: React.ReactNode }) {
+  const t = useTranslations('admin');
   const { user, loading, isAdmin } = useAuth();
   const router = useRouter();
 
@@ -26,7 +28,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
   if (!user || !isAdmin) {
     return (
       <div className="flex min-h-screen items-center justify-center text-sm text-muted-foreground">
-        Redirecting to admin sign in…
+        {t('shell.redirecting')}
       </div>
     );
   }

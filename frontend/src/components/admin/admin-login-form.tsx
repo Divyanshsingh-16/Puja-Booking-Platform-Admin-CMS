@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
+import { useLocale, useTranslations } from 'next-intl';
 import { Eye, EyeOff, Loader2, LockKeyhole } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -10,6 +11,8 @@ import { Label } from '@/components/ui/label';
 import { useAuth } from '@/lib/auth-context';
 
 export function AdminLoginForm() {
+  const t = useTranslations('admin');
+  const locale = useLocale();
   const { login, user, loading } = useAuth();
   const router = useRouter();
   const [email, setEmail] = useState('');
@@ -29,12 +32,12 @@ export function AdminLoginForm() {
     try {
       const signedIn = await login(email, password, 'admin');
       if (signedIn.role === 'customer') {
-        setError('This account does not have admin access.');
+        setError(t('login.invalidScope'));
         return;
       }
       router.replace('/admin');
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Sign in failed');
+      setError(err instanceof Error ? err.message : t('login.signInFailed'));
     } finally {
       setSubmitting(false);
     }
@@ -44,7 +47,7 @@ export function AdminLoginForm() {
     <form onSubmit={submit} className="mt-7">
       <div className="space-y-4">
         <div>
-          <Label htmlFor="admin-email">Email</Label>
+          <Label htmlFor="admin-email">{t('login.email')}</Label>
           <Input
             id="admin-email"
             type="email"
@@ -57,9 +60,9 @@ export function AdminLoginForm() {
         </div>
         <div>
           <div className="flex items-center justify-between">
-            <Label htmlFor="admin-password">Password</Label>
-            <Link href="/en/forgot-password" className="text-xs text-primary hover:underline">
-              Forgot password?
+            <Label htmlFor="admin-password">{t('login.password')}</Label>
+            <Link href={`/${locale}/forgot-password`} className="text-xs text-primary hover:underline">
+              {t('login.forgot')}
             </Link>
           </div>
           <div className="relative">
@@ -75,7 +78,7 @@ export function AdminLoginForm() {
             <button
               type="button"
               onClick={() => setShowPassword((value) => !value)}
-              aria-label={showPassword ? 'Hide password' : 'Show password'}
+              aria-label={showPassword ? t('login.hidePassword') : t('login.showPassword')}
               className="absolute right-2 top-1/2 -translate-y-1/2 rounded p-1 text-muted-foreground hover:text-foreground"
             >
               {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
@@ -91,11 +94,9 @@ export function AdminLoginForm() {
       ) : null}
 
       <Button type="submit" className="mt-6 w-full" disabled={submitting}>
-        {submitting ? <Loader2 className="h-4 w-4 animate-spin" /> : <LockKeyhole className="h-4 w-4" />} Sign in to admin
+        {submitting ? <Loader2 className="h-4 w-4 animate-spin" /> : <LockKeyhole className="h-4 w-4" />} {t('login.submit')}
       </Button>
-      <p className="mt-5 text-center text-[11px] leading-5 text-muted-foreground">
-        Access is restricted to authorised staff. All admin actions are audited.
-      </p>
+      <p className="mt-5 text-center text-[11px] leading-5 text-muted-foreground">{t('login.footnote')}</p>
     </form>
   );
 }

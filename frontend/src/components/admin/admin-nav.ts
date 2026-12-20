@@ -1,6 +1,5 @@
 import type { LucideIcon } from 'lucide-react';
 import {
-  Banknote,
   BookOpen,
   CalendarDays,
   ClipboardList,
@@ -29,72 +28,69 @@ import {
 
 export interface AdminNavItem {
   href: string;
-  label: string;
+  /** Key inside the `admin.nav` translation namespace. */
+  labelKey: string;
   Icon: LucideIcon;
 }
 
 export interface AdminNavGroup {
-  label: string;
+  /** Key inside the `admin.groups` translation namespace. */
+  key: string;
   items: AdminNavItem[];
 }
 
 export const adminNav: AdminNavGroup[] = [
   {
-    label: 'Overview',
-    items: [{ href: '/admin', label: 'Dashboard', Icon: LayoutDashboard }],
+    key: 'overview',
+    items: [{ href: '/admin', labelKey: 'nav.dashboard', Icon: LayoutDashboard }],
   },
   {
-    label: 'Bookings',
+    key: 'bookings',
     items: [
-      { href: '/admin/bookings', label: 'Bookings', Icon: ClipboardList },
-      { href: '/admin/customers', label: 'Customers', Icon: Users },
-      { href: '/admin/payments', label: 'Payments', Icon: CreditCard },
-      { href: '/admin/refunds', label: 'Refunds', Icon: RotateCcw },
-      { href: '/admin/coupons', label: 'Coupons', Icon: TicketPercent },
+      { href: '/admin/bookings', labelKey: 'nav.bookings', Icon: ClipboardList },
+      { href: '/admin/customers', labelKey: 'nav.customers', Icon: Users },
+      { href: '/admin/payments', labelKey: 'nav.payments', Icon: CreditCard },
+      { href: '/admin/refunds', labelKey: 'nav.refunds', Icon: RotateCcw },
+      { href: '/admin/coupons', labelKey: 'nav.coupons', Icon: TicketPercent },
     ],
   },
   {
-    label: 'Content',
+    key: 'content',
     items: [
-      { href: '/admin/pujas', label: 'Puja Services', Icon: Gauge },
-      { href: '/admin/puja-categories', label: 'Puja Categories', Icon: Tags },
-      { href: '/admin/blogs', label: 'Blog', Icon: BookOpen },
-      { href: '/admin/blog-categories', label: 'Blog Categories', Icon: FileText },
-      { href: '/admin/gallery', label: 'Gallery', Icon: GalleryHorizontalEnd },
-      { href: '/admin/testimonials', label: 'Testimonials', Icon: MessageSquareQuote },
-      { href: '/admin/faqs', label: 'FAQs', Icon: HelpCircle },
-      { href: '/admin/pages', label: 'Page CMS', Icon: ScrollText },
-      { href: '/admin/menus', label: 'Navigation', Icon: Navigation },
-      { href: '/admin/media', label: 'Media Library', Icon: Image },
+      { href: '/admin/pujas', labelKey: 'nav.pujas', Icon: Gauge },
+      { href: '/admin/puja-categories', labelKey: 'nav.pujaCategories', Icon: Tags },
+      { href: '/admin/blogs', labelKey: 'nav.blogs', Icon: BookOpen },
+      { href: '/admin/blog-categories', labelKey: 'nav.blogCategories', Icon: FileText },
+      { href: '/admin/gallery', labelKey: 'nav.gallery', Icon: GalleryHorizontalEnd },
+      { href: '/admin/testimonials', labelKey: 'nav.testimonials', Icon: MessageSquareQuote },
+      { href: '/admin/faqs', labelKey: 'nav.faqs', Icon: HelpCircle },
+      { href: '/admin/pages', labelKey: 'nav.pages', Icon: ScrollText },
+      { href: '/admin/menus', labelKey: 'nav.menus', Icon: Navigation },
+      { href: '/admin/media', labelKey: 'nav.media', Icon: Image },
     ],
   },
   {
-    label: 'Calendar',
+    key: 'calendar',
     items: [
-      { href: '/admin/muhurat', label: 'Muhurat Calendar', Icon: CalendarDays },
-      { href: '/admin/time-slots', label: 'Time Slots', Icon: Clock },
+      { href: '/admin/muhurat', labelKey: 'nav.muhurat', Icon: CalendarDays },
+      { href: '/admin/time-slots', labelKey: 'nav.timeSlots', Icon: Clock },
     ],
   },
   {
-    label: 'Operations',
+    key: 'operations',
     items: [
-      { href: '/admin/enquiries', label: 'Enquiries', Icon: MessageSquareQuote },
-      { href: '/admin/notifications', label: 'Notifications', Icon: Megaphone },
-      { href: '/admin/reports', label: 'Reports', Icon: Receipt },
-      { href: '/admin/audit-logs', label: 'Audit Logs', Icon: ShieldCheck },
+      { href: '/admin/enquiries', labelKey: 'nav.enquiries', Icon: MessageSquareQuote },
+      { href: '/admin/notifications', labelKey: 'nav.notifications', Icon: Megaphone },
+      { href: '/admin/reports', labelKey: 'nav.reports', Icon: Receipt },
+      { href: '/admin/audit-logs', labelKey: 'nav.auditLogs', Icon: ShieldCheck },
     ],
   },
   {
-    label: 'System',
+    key: 'system',
     items: [
-      { href: '/admin/admin-users', label: 'Admin Users', Icon: UserCog },
-      { href: '/admin/roles', label: 'Roles & Permissions', Icon: HandCoins },
-      { href: '/admin/settings', label: 'Settings', Icon: Settings },
+      { href: '/admin/admin-users', labelKey: 'nav.adminUsers', Icon: UserCog },
+      { href: '/admin/roles', labelKey: 'nav.roles', Icon: HandCoins },
+      { href: '/admin/settings', labelKey: 'nav.settings', Icon: Settings },
     ],
   },
 ];
-
-export const adminNavExtras = {
-  tickets: TicketPercent,
-  banknote: Banknote,
-};
