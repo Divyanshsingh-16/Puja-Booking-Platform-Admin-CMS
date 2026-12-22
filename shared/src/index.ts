@@ -67,14 +67,11 @@ export interface Paginated<T> {
 export const BOOKING_STATUSES = [
   'new',
   'pending_verification',
-  'pending_payment',
   'confirmed',
   'completed',
   'rejected',
   'cancelled',
   'reschedule_requested',
-  'refund_pending',
-  'refunded',
 ] as const;
 
 export type BookingStatus = (typeof BOOKING_STATUSES)[number];
@@ -82,52 +79,26 @@ export type BookingStatus = (typeof BOOKING_STATUSES)[number];
 export const BOOKING_STATUS_LABELS: Record<BookingStatus, BilingualText> = {
   new: { en: 'New', hi: 'नया' },
   pending_verification: { en: 'Pending verification', hi: 'सत्यापन लंबित' },
-  pending_payment: { en: 'Pending payment', hi: 'भुगतान लंबित' },
   confirmed: { en: 'Confirmed', hi: 'पुष्ट' },
   completed: { en: 'Completed', hi: 'पूर्ण' },
   rejected: { en: 'Rejected', hi: 'अस्वीकृत' },
   cancelled: { en: 'Cancelled', hi: 'रद्द' },
   reschedule_requested: { en: 'Reschedule requested', hi: 'पुनर्निर्धारण अनुरोध' },
-  refund_pending: { en: 'Refund pending', hi: 'धनवापसी लंबित' },
-  refunded: { en: 'Refunded', hi: 'धनवापसी पूर्ण' },
 };
 
 /** Statuses that hold a capacity slot. Only these count towards booking capacity. */
 export const CAPACITY_HOLDING_STATUSES: BookingStatus[] = [
   'new',
   'pending_verification',
-  'pending_payment',
   'confirmed',
   'completed',
   'reschedule_requested',
-  'refund_pending',
 ];
-
-export const PAYMENT_STATUSES = [
-  'created',
-  'pending',
-  'paid',
-  'failed',
-  'cancelled',
-  'refund_pending',
-  'refunded',
-  'partially_refunded',
-] as const;
-export type PaymentStatus = (typeof PAYMENT_STATUSES)[number];
-
-export const PAYMENT_MODES = ['advance', 'full'] as const;
-export type PaymentMode = (typeof PAYMENT_MODES)[number];
 
 export const MUHURAT_STATUSES = ['available', 'fully_booked', 'unavailable', 'special'] as const;
 export type MuhuratStatus = (typeof MUHURAT_STATUSES)[number];
 
-export const ADMIN_ROLES = [
-  'super_admin',
-  'booking_manager',
-  'content_manager',
-  'calendar_manager',
-  'finance_manager',
-] as const;
+export const ADMIN_ROLES = ['super_admin', 'booking_manager', 'content_manager', 'calendar_manager'] as const;
 export type AdminRole = (typeof ADMIN_ROLES)[number];
 
 export const PERMISSIONS = {
@@ -141,8 +112,6 @@ export const PERMISSIONS = {
   CALENDAR_WRITE: 'calendar:write',
   CONTENT_READ: 'content:read',
   CONTENT_WRITE: 'content:write',
-  PAYMENTS_READ: 'payments:read',
-  PAYMENTS_WRITE: 'payments:write',
   REPORTS_READ: 'reports:read',
   SETTINGS_READ: 'settings:read',
   SETTINGS_WRITE: 'settings:write',
@@ -174,13 +143,6 @@ export const ROLE_PERMISSIONS: Record<AdminRole, Permission[]> = {
     PERMISSIONS.CALENDAR_WRITE,
     PERMISSIONS.PUJAS_READ,
     PERMISSIONS.BOOKINGS_READ,
-  ],
-  finance_manager: [
-    PERMISSIONS.PAYMENTS_READ,
-    PERMISSIONS.PAYMENTS_WRITE,
-    PERMISSIONS.BOOKINGS_READ,
-    PERMISSIONS.REPORTS_READ,
-    PERMISSIONS.CUSTOMERS_READ,
   ],
 };
 
