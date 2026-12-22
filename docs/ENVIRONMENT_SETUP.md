@@ -9,7 +9,7 @@
 | MongoDB | 6+ | Local `mongod` or MongoDB Atlas |
 | Git | any recent | |
 
-Optional for full functionality: Razorpay test account, Resend account or SMTP server, Meta WhatsApp Business account, Cloudinary account.
+Optional for full functionality: Resend account or SMTP server, Meta WhatsApp Business account, Cloudinary account.
 
 ## 1. Install dependencies
 
@@ -51,7 +51,6 @@ openssl rand -hex 32
 | `RATE_LIMIT_WINDOW_MS` / `RATE_LIMIT_MAX` | no | `60000` / `120` | Global limiter |
 | `LOG_LEVEL` | no | `info` | `debug`…`silent` |
 | `SEED_ADMIN_EMAIL` / `SEED_ADMIN_PASSWORD` | for seed | placeholders | First super admin (change before seeding) |
-| `RAZORPAY_KEY_ID` / `_KEY_SECRET` / `_WEBHOOK_SECRET` | no | empty | Payments stay disabled when empty |
 | `RESEND_API_KEY` or `SMTP_*`, `EMAIL_FROM` | no | empty | Email delivery |
 | `WHATSAPP_ACCESS_TOKEN` / `_PHONE_NUMBER_ID` / `_VERIFY_TOKEN` | no | empty | WhatsApp delivery |
 | `CLOUDINARY_*` | no | empty | Media storage (required in production) |

@@ -14,9 +14,11 @@ The platform is a three-workspace monorepo:
 
 ```
 Browser ──► Next.js (3000) ──► Express API (4000) ──► MongoDB
-                 │                    │
-                 └── Razorpay Checkout ┘──► Razorpay webhooks
-                                          └──► Resend/SMTP, WhatsApp, Cloudinary
+                                      │
+                                      ├──► Resend/SMTP (email)
+                                      ├──► WhatsApp Business Platform
+                                      └──► Cloudinary (media)
+Offline payments (cash/UPI) are coordinated by staff in the admin console.
 ```
 
 ## 2. Frontend architecture
@@ -70,7 +72,7 @@ validators/    Zod request schemas (body/query/params)
 controllers/   request/response orchestration
 services/      business rules (pricing, availability, booking, payments, notifications)
 models/        Mongoose schemas, indexes, soft deletion
-integrations/  Razorpay, email, WhatsApp, Cloudinary
+integrations/  email, WhatsApp, Cloudinary
 jobs/          reminder scheduler
 utils/         ApiError, async handler, envelopes, audit, slug, generic CRUD
 ```
@@ -80,11 +82,10 @@ utils/         ApiError, async handler, envelopes, audit, slug, generic CRUD
 `app.ts` builds the Express app in this order:
 
 1. `helmet`, CORS allow-list, compression, cookie parser.
-2. **Raw-body Razorpay webhook** (`/api/v1/payments/webhook`) mounted *before* JSON parsing.
-3. JSON/urlencoded parsers, request logging (unless tests).
-4. Static `/uploads` (development media only).
-5. `/health` and `/api/v1` router with a global rate limiter.
-6. 404 handler and the centralized error handler.
+2. JSON/urlencoded parsers, request logging (unless tests).
+3. Static `/uploads` (development media only).
+4. `/health` and `/api/v1` router with a global rate limiter.
+5. 404 handler and the centralized error handler.
 
 `server.ts` connects MongoDB, starts HTTP, starts the reminder job and handles graceful shutdown.
 
@@ -130,19 +131,18 @@ new ─► pending_verification ─► confirmed ─► completed
 ```
 
 - A booking is **never** confirmed automatically.
-- `confirmed` requires the required advance payment **when the payment gateway is configured**. If the gateway is disabled, an admin can confirm manually (cash/UPI at the temple) - documented in the admin guide.
+- `confirmed` is set by staff after verifying the devotee and the offline payment arrangement (no online gateway is integrated).
 - Capacity is released exactly once when a capacity-holding booking moves to a terminal status (`capacityReleased` flag).
 - Reschedule approval reserves the new slot/date first, then releases the old one.
 
-## 5. Payments
+## 5. Payments (offline)
 
-1. `create-order` validates booking ownership, computes the outstanding amount server-side and creates a Razorpay order + `Payment` row.
-2. Checkout returns a signature; `verify` recomputes `HMAC-SHA256(order_id|payment_id)` server-side. A successful verify is claimed atomically (`status: paid`) before the booking is updated - double submissions are no-ops.
-3. Webhooks are verified against the **raw** body and recorded in a `WebhookEvent` ledger with a unique `(provider, eventId)` index. Replays are acknowledged as duplicates and never double-apply payments.
-4. Refunds require an approved `Refund` record and a configured gateway; the provider response ID is stored. Nothing is marked refunded without a provider reference (except admin-rejected requests).
-5. No card data ever reaches this application.
+No online payment gateway is integrated. The platform records bookings and the intended payment mode; staff coordinate collection (cash/UPI/bank transfer) directly.
 
-When Razorpay credentials are absent the API returns `503 PAYMENTS_DISABLED`; the booking flow continues as a payment-pending request.
+- The `Payment` ledger stores manual entries (provider, method, reference, receipt) without any gateway fields or card data.
+- Refund requests are recorded and approved/rejected by staff. Money movement happens outside the platform, so an approved refund is a decision record, not proof of transfer.
+- Receipts are printable HTML generated from the ledger and are access-controlled (admin, booking owner or booking phone).
+- If an online gateway is introduced later, it should be a new, separately reviewed feature.
 
 ## 6. Notifications
 

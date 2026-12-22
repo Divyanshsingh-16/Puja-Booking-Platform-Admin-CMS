@@ -2,7 +2,7 @@
 
 A premium, bilingual (English / Hindi) website, puja booking engine, customer dashboard and admin CMS for a Trimbakeshwar-based Hindu Pandit Ji business.
 
-> **Development status:** the full-stack application is implemented and tested. Real business identity, contact details, pricing, Muhurat dates, photographs and legal policies are **placeholders** until the client supplies verified information. Production integrations (Razorpay, email, WhatsApp, Cloudinary) are configurable but require real credentials.
+> **Development status:** the full-stack application is implemented and tested. Real business identity, contact details, pricing, Muhurat dates, photographs and legal policies are **placeholders** until the client supplies verified information. Production integrations (email, WhatsApp, Cloudinary) are configurable but require real credentials.
 
 ---
 
@@ -33,7 +33,7 @@ A premium, bilingual (English / Hindi) website, puja booking engine, customer da
 **Backend (Express + MongoDB)**
 - REST API under `/api/v1`, Zod validation, consistent envelopes, centralized errors, rate limits, Helmet, CORS allow-list.
 - RBAC enforced server-side for every protected action.
-- Razorpay order creation, server-side signature verification, idempotent webhooks, refund processing.
+- Offline payment ledger and a refund request/approval workflow (no online payment gateway is integrated).
 - Email / WhatsApp notification outbox that is marked `skipped` (never fake-sent) when credentials are absent.
 - OpenAPI spec at `/api/v1/openapi.json` with Swagger UI at `/api/v1/docs`.
 
@@ -46,7 +46,7 @@ A premium, bilingual (English / Hindi) website, puja booking engine, customer da
 | Frontend | Next.js 15 (App Router), React 19, TypeScript strict, Tailwind CSS, Radix/shadcn-style UI, Lucide, React Hook Form + Zod, TanStack Query, next-intl, next-themes |
 | Backend | Node.js, Express 4, TypeScript, Mongoose 8, Zod, JWT, bcryptjs, Helmet, express-rate-limit |
 | Database | MongoDB |
-| Integrations | Razorpay, Resend/SMTP, WhatsApp Business Platform, Cloudinary |
+| Integrations | Resend/SMTP, WhatsApp Business Platform, Cloudinary |
 | Testing | Vitest, React Testing Library, Supertest, Playwright |
 
 ---

@@ -22,7 +22,7 @@ cd frontend && npx playwright test
 
 | Suite | Files | Tests | Result |
 | --- | --- | --- | --- |
-| Backend unit + API (Vitest/Supertest) | 13 | 96 | ✅ passing |
+| Backend unit + API (Vitest/Supertest) | 12 | 91 | ✅ passing |
 | Frontend unit (Vitest + React Testing Library) | 4 | 13 | ✅ passing |
 | End-to-end (Playwright, Chromium) | 3 | 12 | ✅ passing |
 | Backend typecheck / lint / build | - | - | ✅ |
@@ -46,10 +46,9 @@ Covered areas:
 - **Booking engine** - reservation counters, coupon usage, unsupported puja, unavailable/past dates, slot-full, **concurrent double-booking prevention**, guest lookup isolation, cancellation request history, status transition rules and capacity release, validation errors.
 - **Permissions matrix** - shared role map plus API enforcement for booking/content/finance roles and super admin.
 - **Uploads & IDs** - magic-byte validation (real PNG/JPEG/WebM accepted, disguised scripts rejected), oversized/unsupported uploads return a clear 400, booking ID format and 500-sample uniqueness.
-- **Security hardening** - production refuses default/short/equal JWT secrets; known-answer HMAC tests for Razorpay payment and webhook signatures; CORS does not reflect unknown origins; Helmet headers present and `x-powered-by` hidden; tokens for soft-deleted accounts are rejected.
+- **Security hardening** - production refuses default/short/equal JWT secrets; CORS does not reflect unknown origins; Helmet headers present and `x-powered-by` hidden; tokens for soft-deleted accounts are rejected.
 - **CMS safety** - `javascript:` URLs rejected for menus, announcements, map/social links and media; admins cannot set the `isVerified` flag on testimonials; public testimonials never expose booking/admin references; coupon and testimonial edit/delete regression coverage.
-- **Payments & refunds** - receipt HTML is escaped, receipt access is limited to admins/owners, payment-order ownership is checked by phone, unknown orders 404, invalid signatures 400, refund approval/processing guards.
-- **Webhook idempotency** - captured-payment webhooks apply exactly once (duplicate event IDs are acknowledged without re-applying), and a processed refund webhook releases booking capacity exactly once.
+- **Payment ledger & refunds** - receipt HTML is escaped, receipt access is limited to admins/owners, the ledger is admin-only, refunds require a captured payment, and approve/reject decisions are recorded. Removed gateway endpoints return 404.
 
 ## Frontend tests
 
@@ -92,16 +91,12 @@ These are deliberately **not claimed as tested**:
 
 | Area | Why | How to verify |
 | --- | --- | --- |
-| Razorpay live checkout | Needs real/test API keys and a browser | Configure test keys, book, pay with Razorpay test cards/UPI, confirm `payment.captured` + booking status |
-| Razorpay webhooks | Needs a public URL and webhook secret | Use `razorpay-cli` or the dashboard test events; confirm the `webhookevents` ledger marks duplicates |
-| Refund processing | Needs a captured test payment | Approve + process a refund in admin and verify the Razorpay refund ID |
 | Email delivery | Needs Resend/SMTP credentials | Trigger a booking; check the recipient and the Notifications outbox shows `sent` |
 | WhatsApp delivery | Needs Meta business account + approved templates | Trigger a booking and inspect the provider response |
 | Cloudinary uploads | Needs credentials | Upload from Media Library and verify the returned URL |
 | Google Analytics / Search Console | Needs owner accounts | Set IDs in Settings and check the deployed page |
 | Hindi copy quality | Human judgment | Native-speaker review |
 | Accessibility / responsive visual QA | Manual | Keyboard-only pass, axe/Lighthouse, 360/768/1024/1440 widths |
-| Payment failure/cancel UX | Partly covered by API validation | Cancel Razorpay checkout; confirm retry panel and pending booking |
 
 ## Manual QA checklist
 

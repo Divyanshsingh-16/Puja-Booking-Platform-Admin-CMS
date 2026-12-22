@@ -110,9 +110,9 @@ Upload JPEG/PNG/WebP/AVIF images or MP4/WebM videos (max 8 MB). Copy the returne
 
 ## 8. Payments & refunds
 
-- **Payments** lists gateway transactions; open a receipt from a row.
-- **Refunds**: customers or staff create a request. Review → Approve → Process (submits to Razorpay). A refund is only marked processed when the gateway returns a refund ID. Rejected requests require a reason.
-- Nothing is marked refunded manually - reconcile with the gateway.
+- **Payments** lists recorded payment entries; open a receipt from a row.
+- **Refunds**: customers or staff create a request. Review → Approve or Reject. No online gateway is integrated, so approved refunds are settled outside the platform and the external reference is recorded by your team. Rejected requests require a reason.
+- Reconcile refunds with your bank/UPI records - the platform records decisions, not money movement.
 
 ## 9. Reports
 

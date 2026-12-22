@@ -5,7 +5,7 @@ MongoDB with Mongoose. All collections use timestamps (`createdAt`, `updatedAt`)
 **Conventions**
 - References are `ObjectId` with `ref` relationships (no embedding of large entities).
 - Bilingual strings are `{ en: string, hi: string }` (`hi` may be empty until reviewed).
-- Prices are integers in **INR rupees**; Razorpay conversion to paise happens at the gateway boundary.
+- Prices are integers in **INR rupees**.
 - Soft deletion (`isDeleted`, `deletedAt`) is used for content and business records where history matters.
 - Unique indexes that must tolerate soft-deleted records use partial filter expressions.
 
@@ -87,14 +87,10 @@ Immutable timeline per booking: `booking` (ref), `action`, `fromStatus`, `toStat
 ## Payments
 
 ### `payments`
-`booking`/`customer` refs, `amount`, `currency`, `mode` (`advance`/`full`), `provider`, `razorpayOrderId`, `razorpayPaymentId`, `razorpaySignature` (`select: false`), `receipt`, `status`, `method`, `failureReason`, `refundedAmount`, `paidAt`.
-Partial unique indexes on `razorpayOrderId` and `razorpayPaymentId` when they are strings.
+`booking`/`customer` refs, `amount`, `currency`, `mode` (`advance`/`full`), free-form `provider` (e.g. `manual`, `cash`), `reference`, `receipt`, `status`, `method`, `failureReason`, `refundedAmount`, `notes`, `paidAt`. No gateway fields or indexes.
 
 ### `refunds`
-`payment`/`booking` refs, `amount`, `reason`, status (`requested`, `approved`, `rejected`, `processing`, `processed`, `failed`), `razorpayRefundId`, `processedBy`, `processedAt`, `failureReason`, `requestedByCustomer`.
-
-### `webhookevents`
-Idempotency ledger: `provider`, `eventId`, `eventType`, `payloadHash`, status (`processing`, `processed`, `failed`, `ignored`), `error`, `processedAt`. Unique `{provider, eventId}`.
+`payment`/`booking` refs, `amount`, `reason`, status (`requested`, `approved`, `rejected`, `processing`, `processed`, `failed`), `externalReference`, `processedBy`, `processedAt`, `failureReason`, `requestedByCustomer`.
 
 ### `coupons`
 `code` (unique uppercase), bilingual `description`, `discountType` (`percent`/`fixed`), `value`, `maxDiscount`, `minAmount`, `usageLimit`, `usedCount`, `perUserLimit`, `validFrom`, `validTo`, `isActive`.
@@ -151,7 +147,7 @@ User 1─n Customer 1─n Booking n─1 Puja n─1 PujaCategory
                      │           ├─n Payment 1─n Refund
                      │           └─n Notification
 Blog n─1 BlogCategory      Page      Menu      FAQ      Gallery
-AuditLog ─► User (actor)   WebhookEvent (ledger)
+AuditLog ─► User (actor)
 ```
 
 ## Development data

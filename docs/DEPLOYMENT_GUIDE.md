@@ -10,7 +10,6 @@ This guide prepares a production deployment. Every integration stays disabled un
 - [ ] Verified Muhurat dates and time slots entered (never generated).
 - [ ] Legal pages (privacy, terms, cancellation, refund) reviewed by the owner/legal counsel.
 - [ ] Hindi UI copy reviewed by a native speaker.
-- [ ] Razorpay live/test credentials and webhook secret configured.
 - [ ] Email sender domain verified (SPF/DKIM) with Resend or SMTP.
 - [ ] WhatsApp templates approved by Meta.
 - [ ] Cloudinary credentials configured.
@@ -32,9 +31,6 @@ JWT_ACCESS_EXPIRES_IN=15m
 JWT_REFRESH_EXPIRES_IN=7d
 CORS_ORIGINS=https://your-domain.example
 LOG_LEVEL=info
-RAZORPAY_KEY_ID=...
-RAZORPAY_KEY_SECRET=...
-RAZORPAY_WEBHOOK_SECRET=...
 RESEND_API_KEY=...            # or SMTP_HOST/PORT/USER/PASS
 EMAIL_FROM="Pandit Ji Puja Services <no-reply@your-domain.example>"
 WHATSAPP_ACCESS_TOKEN=...
@@ -122,18 +118,13 @@ Alternatively self-host with `next start -p 3000` behind a reverse proxy.
 - **Recommended topology:** serve the site and API from the same registrable domain (e.g. `www.example.com` + `api.example.com`) over HTTPS. If they are truly cross-site, cookie settings in `auth.controller.ts` must be adjusted (`sameSite: 'none'`, `secure: true`) and CORS must list the exact origin with credentials.
 - Test sign-in, refresh and logout in a private window after deployment.
 
-## 8. Payment gateway
+## 8. Payments (offline)
 
-1. Create a Razorpay account and obtain test keys first.
-2. Set `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`.
-3. Configure the webhook in the Razorpay dashboard:
-   - URL: `https://api.your-domain.example/api/v1/payments/webhook`
-   - Secret: same value as `RAZORPAY_WEBHOOK_SECRET`
-   - Events: `payment.captured`, `payment.failed`, `refund.processed`
-4. Do a test payment with Razorpay test cards/UPI, verify the booking updates and the webhook ledger row appears (`webhookevents` collection).
-5. Switch to live keys only after the test flow passes and business KYC is complete.
+No online payment gateway is integrated. Devotees submit bookings and the team coordinates payment (cash/UPI/bank transfer) directly. The admin panel keeps a payment ledger and refund decision records.
 
-The site never trusts the browser's payment callback: the signature is always verified server-side.
+- Ensure the business has a clear offline collection and refund process before launch.
+- Staff with the finance role record payments/refunds in the admin console.
+- If an online gateway is added later, it must be implemented as a new, separately reviewed feature - do not store card data.
 
 ## 9. Email
 
@@ -144,7 +135,7 @@ The site never trusts the browser's payment callback: the signature is always ve
 ## 10. WhatsApp
 
 1. Register a Meta WhatsApp Business account and phone number.
-2. Create and get approval for message templates matching the names used by the platform (`booking_received`, `booking_confirmed`, `payment_success`, …).
+2. Create and get approval for message templates matching the names used by the platform (`booking_received`, `booking_confirmed`, `booking_cancelled`, …).
 3. Set `WHATSAPP_ACCESS_TOKEN` and `WHATSAPP_PHONE_NUMBER_ID`.
 4. Without credentials notifications are marked `skipped`, never `sent`.
 
@@ -172,7 +163,7 @@ Then in the browser:
 1. Home, Hindi switch, dark mode.
 2. Puja list → detail.
 3. Calendar with a published date.
-4. Booking → payment (test) → admin confirmation → customer account.
+4. Booking submission → admin confirmation → customer account / booking tracking.
 5. Admin login, RBAC (try a lower-privilege account), audit log entry.
 6. 404 page, legal pages, contact form.
 7. Lighthouse/Core Web Vitals spot check.
@@ -180,7 +171,7 @@ Then in the browser:
 ## 14. Operations
 
 - Rotate JWT secrets only with a planned sign-out of all users (refresh tokens become invalid).
-- Monitor API logs and the `notifications` / `webhookevents` collections.
+- Monitor API logs and the `notifications` collection.
 - Keep dependencies patched (`npm audit`, `npm update`).
 - Do not expose MongoDB publicly.
 - Use least-privilege staff roles and review the audit log.

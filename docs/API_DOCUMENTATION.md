@@ -146,25 +146,23 @@ Content-Type: application/json
 }
 ```
 
-`201` returns the created booking with `status: "pending_verification"` (or `pending_payment` when the gateway is enabled) - never `confirmed`. A `409 SLOT_FULL`/`DATE_FULL` means capacity was taken by a concurrent request.
+`201` returns the created booking with `status: "pending_verification"` - never `confirmed`. Online payment is not required; our team coordinates payment offline. A `409 SLOT_FULL`/`DATE_FULL` means capacity was taken by a concurrent request.
 
 ### Payments & refunds
 
+No online payment gateway is integrated. The payment ledger and refund decisions are managed by staff; money is collected/settled outside the platform (cash, UPI, bank transfer).
+
 | Method | Path | Access | Description |
 | --- | --- | --- | --- |
-| POST | `/payments/create-order` | Public (booking owner) | `{ bookingId, mode, phone? }`; requires Razorpay config |
-| POST | `/payments/verify` | Public | `{ razorpayOrderId, razorpayPaymentId, razorpaySignature }`; HMAC verified server-side |
-| POST | `/payments/webhook` | Razorpay | Raw body, `x-razorpay-signature`; idempotent |
 | GET | `/payments/:id/receipt` | Admin / owner / `?phone=` | Printable HTML receipt |
 | POST | `/payments/refunds/request` | Public | `{ bookingId, phone, amount, reason }` |
-| GET | `/payments/admin/all` | Admin (`payments:read`) | Payment list |
+| GET | `/payments/admin/all` | Admin (`payments:read`) | Recorded payment list |
 | GET | `/payments/refunds/admin/all` | Admin (`payments:read`) | Refund list |
 | POST | `/payments/refunds/admin` | Admin (`payments:write`) | Create refund record |
 | POST | `/payments/refunds/admin/:id/approve` | Admin (`payments:write`) | Approve |
 | POST | `/payments/refunds/admin/:id/reject` | Admin (`payments:write`) | `{ reason }` |
-| POST | `/payments/refunds/admin/:id/process` | Admin (`payments:write`) | Submit to Razorpay (503 if not configured) |
 
-Webhook events handled: `payment.captured`, `payment.failed`, `refund.processed`. Duplicate event IDs are acknowledged without reprocessing.
+There is no webhook endpoint and no API that moves money.
 
 ### Content
 
