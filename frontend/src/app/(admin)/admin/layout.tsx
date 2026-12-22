@@ -17,7 +17,7 @@ export default async function AdminRootLayout({ children }: { children: React.Re
 
   return (
     <html lang={locale} className={fontVariables} suppressHydrationWarning>
-      <body className="min-h-screen bg-background antialiased">
+      <body className="admin-ui min-h-screen bg-background antialiased">
         <NextIntlClientProvider locale={locale} messages={{ admin: adminMessages as never }}>
           <Providers>{children}</Providers>
         </NextIntlClientProvider>

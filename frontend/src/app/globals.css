@@ -92,6 +92,8 @@
   h5 {
     @apply font-serif;
     letter-spacing: -0.01em;
+    /* Headings are intentionally always bold, even where a utility sets 600. */
+    font-weight: 700 !important;
   }
 
   /* Hindi typography uses Devanagari-specific families. */
@@ -104,8 +106,10 @@
   [lang='hi'] h3,
   [lang='hi'] h4,
   [lang='hi'] h5 {
-    @apply font-hindi-serif;
+    /* Tiro Devanagari only ships weight 400; Noto Sans Devanagari supports bold. */
+    @apply font-hindi-sans;
     letter-spacing: 0;
+    font-weight: 700 !important;
   }
 
   ::selection {
@@ -228,6 +232,17 @@
   }
   .prose-sacred blockquote {
     @apply my-4 border-l-2 border-gold pl-4 italic text-muted-foreground;
+  }
+
+  /* Admin console typography: heavier labels and table text. */
+  .admin-ui label {
+    font-weight: 600;
+  }
+  .admin-ui th {
+    font-weight: 700;
+  }
+  .admin-ui td {
+    font-weight: 500;
   }
 }
 
