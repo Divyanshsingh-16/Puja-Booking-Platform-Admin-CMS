@@ -12,10 +12,7 @@ describe('role based access control', () => {
     expect(ROLE_PERMISSIONS.booking_manager).toContain(PERMISSIONS.BOOKINGS_WRITE);
     expect(ROLE_PERMISSIONS.booking_manager).not.toContain(PERMISSIONS.SETTINGS_WRITE);
     expect(ROLE_PERMISSIONS.content_manager).toContain(PERMISSIONS.CONTENT_WRITE);
-    expect(ROLE_PERMISSIONS.content_manager).not.toContain(PERMISSIONS.PAYMENTS_READ);
     expect(ROLE_PERMISSIONS.calendar_manager).toContain(PERMISSIONS.CALENDAR_WRITE);
-    expect(ROLE_PERMISSIONS.finance_manager).toContain(PERMISSIONS.PAYMENTS_WRITE);
-    expect(ROLE_PERMISSIONS.finance_manager).not.toContain(PERMISSIONS.CONTENT_WRITE);
   });
 
   it('rejects anonymous access to admin endpoints', async () => {
@@ -39,13 +36,8 @@ describe('role based access control', () => {
       (await request(app).get('/api/v1/bookings/admin/all').set('Authorization', `Bearer ${bookingManager}`)).status,
     ).toBe(200);
 
-    const finance = await adminToken(app, 'finance_manager');
-    expect((await request(app).get('/api/v1/payments/admin/all').set('Authorization', `Bearer ${finance}`)).status).toBe(200);
-    expect((await request(app).get('/api/v1/settings').set('Authorization', `Bearer ${finance}`)).status).toBe(403);
-
     const content = await adminToken(app, 'content_manager');
     expect((await request(app).get('/api/v1/faqs/admin/all').set('Authorization', `Bearer ${content}`)).status).toBe(200);
-    expect((await request(app).get('/api/v1/payments/admin/all').set('Authorization', `Bearer ${content}`)).status).toBe(403);
   });
 
   it('enforces strong passwords for staff accounts', async () => {

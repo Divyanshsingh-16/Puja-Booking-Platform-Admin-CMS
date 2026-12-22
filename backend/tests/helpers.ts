@@ -53,7 +53,6 @@ export async function adminToken(app: Express, role = 'super_admin'): Promise<st
 
 export async function createFixture(overrides: {
   price?: number;
-  advanceAmount?: number;
   slotCapacity?: number;
   dayCapacity?: number;
   daysFromNow?: number;
@@ -72,7 +71,6 @@ export async function createFixture(overrides: {
     description: { en: 'Full description', hi: 'पूर्ण विवरण' },
     durationMinutes: 60,
     price: overrides.price ?? 1100,
-    advanceAmount: overrides.advanceAmount ?? 500,
     isPublished: overrides.published ?? true,
   });
 
@@ -125,7 +123,6 @@ export function bookingPayload(fixture: Fixture, overrides: Record<string, unkno
       specialInstructions: '',
       locale: 'en',
     },
-    paymentMode: 'advance',
     termsAccepted: true,
     ...overrides,
   };

@@ -5,7 +5,6 @@ import { adminToken, bookingPayload, createFixture } from './helpers';
 import { Booking } from '../src/models/Booking';
 import { TimeSlot } from '../src/models/TimeSlot';
 import { MuhuratDate } from '../src/models/MuhuratDate';
-import { Coupon } from '../src/models/Coupon';
 
 const app = createApp();
 
@@ -16,37 +15,11 @@ describe('booking API', () => {
     expect(res.status).toBe(201);
     expect(res.body.data.status).toBe('pending_verification');
     expect(res.body.data.bookingId).toMatch(/^PJ-\d{4}-[A-Z0-9]{6}$/);
-    expect(res.body.data.amount.totalAmount).toBe(1100);
-    expect(res.body.data.amount.advanceAmount).toBe(500);
-    expect(res.body.data.amount.paidAmount).toBe(0);
 
     const slot = await TimeSlot.findById(fixture.timeSlotId).lean();
     expect(slot?.bookedCount).toBe(1);
     const day = await MuhuratDate.findById(fixture.muhuratDateId).lean();
     expect(day?.bookedCount).toBe(1);
-  });
-
-  it('applies a coupon and increments its usage', async () => {
-    const fixture = await createFixture();
-    await Coupon.create({
-      code: 'SAVE10',
-      discountType: 'percent',
-      value: 10,
-      maxDiscount: 100,
-      usageLimit: 1,
-      isActive: true,
-    });
-
-    const res = await request(app).post('/api/v1/bookings').send(bookingPayload(fixture, { couponCode: 'save10' }));
-    expect(res.status).toBe(201);
-    expect(res.body.data.amount.couponDiscount).toBe(100);
-    expect(res.body.data.amount.totalAmount).toBe(1000);
-
-    const coupon = await Coupon.findOne({ code: 'SAVE10' }).lean();
-    expect(coupon?.usedCount).toBe(1);
-
-    const second = await request(app).post('/api/v1/bookings').send(bookingPayload(fixture, { couponCode: 'SAVE10' }));
-    expect(second.status).toBe(400);
   });
 
   it('rejects an unsupported puja on a restricted date', async () => {
@@ -140,7 +113,7 @@ describe('booking API', () => {
     const invalid = await request(app)
       .patch(`/api/v1/bookings/admin/${booking?._id}/status`)
       .set('Authorization', `Bearer ${token}`)
-      .send({ status: 'pending_payment' });
+      .send({ status: 'pending_verification' });
     expect(invalid.status).toBe(400);
 
     const cancelled = await request(app)
@@ -166,23 +139,6 @@ describe('booking API', () => {
       .post('/api/v1/bookings')
       .send({ ...bookingPayload(fixture), devotee: { ...bookingPayload(fixture).devotee, phone: 'abc' } });
     expect(badPhone.status).toBe(422);
-  });
-
-  it('enforces per-devotee coupon limits', async () => {
-    const fixture = await createFixture({ slotCapacity: 3 });
-    await Coupon.create({
-      code: 'ONCE',
-      discountType: 'fixed',
-      value: 50,
-      perUserLimit: 1,
-      usageLimit: 10,
-      isActive: true,
-    });
-    const first = await request(app).post('/api/v1/bookings').send(bookingPayload(fixture, { couponCode: 'ONCE' }));
-    expect(first.status).toBe(201);
-    const second = await request(app).post('/api/v1/bookings').send(bookingPayload(fixture, { couponCode: 'ONCE' }));
-    expect(second.status).toBe(400);
-    expect(second.body.error.code).toBe('COUPON_USER_LIMIT');
   });
 
   it('releases capacity exactly once under concurrent cancellation', async () => {

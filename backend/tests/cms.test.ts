@@ -99,22 +99,4 @@ describe('CMS input safety', () => {
     expect(await Testimonial.findById(testimonial._id)).toBeNull();
   });
 
-  it('supports editing and deleting coupons', async () => {
-    const token = await adminToken(app);
-    const created = await request(app)
-      .post('/api/v1/coupons')
-      .set(auth(token))
-      .send({ code: 'AUDIT10', discountType: 'percent', value: 10 });
-    expect(created.status).toBe(201);
-
-    const updated = await request(app)
-      .patch(`/api/v1/coupons/${created.body.data._id}`)
-      .set(auth(token))
-      .send({ isActive: false });
-    expect(updated.status).toBe(200);
-    expect(updated.body.data.isActive).toBe(false);
-
-    const deleted = await request(app).delete(`/api/v1/coupons/${created.body.data._id}`).set(auth(token));
-    expect(deleted.status).toBe(200);
-  });
 });
