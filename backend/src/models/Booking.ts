@@ -19,20 +19,6 @@ const devoteeSchema = new Schema(
   { _id: false },
 );
 
-const amountSchema = new Schema(
-  {
-    pujaPrice: { type: Number, required: true, min: 0 },
-    couponDiscount: { type: Number, default: 0, min: 0 },
-    totalAmount: { type: Number, required: true, min: 0 },
-    advanceAmount: { type: Number, default: 0, min: 0 },
-    paidAmount: { type: Number, default: 0, min: 0 },
-    balanceAmount: { type: Number, default: 0, min: 0 },
-    paymentMode: { type: String, enum: ['advance', 'full'], default: 'advance' },
-    currency: { type: String, default: 'INR' },
-  },
-  { _id: false },
-);
-
 const bookingSchema = new Schema(
   {
     bookingId: { type: String, required: true, unique: true, index: true },
@@ -45,15 +31,7 @@ const bookingSchema = new Schema(
     slotStartTime: { type: String, default: '' },
     slotEndTime: { type: String, default: '' },
     devotee: { type: devoteeSchema, required: true },
-    amount: { type: amountSchema, required: true },
-    coupon: { type: Schema.Types.ObjectId, ref: 'Coupon', default: null },
     status: { type: String, enum: BOOKING_STATUSES, default: 'new', index: true },
-    paymentStatus: {
-      type: String,
-      enum: ['unpaid', 'advance_paid', 'paid', 'failed', 'refund_pending', 'refunded'],
-      default: 'unpaid',
-      index: true,
-    },
     adminNotes: { type: String, default: '', maxlength: 4000 },
     cancelReason: { type: bilingualSchema, default: () => ({ en: '', hi: '' }) },
     rescheduleRequest: {

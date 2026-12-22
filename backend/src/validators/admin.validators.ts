@@ -55,7 +55,6 @@ export const updateSettingsSchema = z
       .optional(),
     booking: z
       .object({
-        advancePercentage: z.coerce.number().min(0).max(100).optional(),
         allowGuestCheckout: z.boolean().optional(),
         requireAdminApproval: z.boolean().optional(),
         maxDevoteesPerBooking: z.coerce.number().int().min(1).max(50).optional(),

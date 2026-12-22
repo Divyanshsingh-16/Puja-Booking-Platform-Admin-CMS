@@ -6,7 +6,6 @@ import { enquiryRateLimiter } from '../middleware/rateLimit';
 import {
   blogAdmin,
   blogCategoryAdmin,
-  couponAdmin,
   createEnquiry,
   enquiryAdmin,
   faqAdmin,
@@ -24,13 +23,11 @@ import {
   submitTestimonial,
   testimonialAdmin,
   updateMenu,
-  validateCoupon,
 } from '../controllers/content.controller';
 import { listNotifications } from '../controllers/notification.controller';
 import {
   createBlogCategorySchema,
   createBlogSchema,
-  createCouponSchema,
   createEnquirySchema,
   createFaqSchema,
   createGallerySchema,
@@ -39,7 +36,6 @@ import {
   submitTestimonialSchema,
   updateBlogCategorySchema,
   updateBlogSchema,
-  updateCouponSchema,
   updateEnquirySchema,
   updateFaqSchema,
   updateGallerySchema,
@@ -114,19 +110,6 @@ testimonialRouter.patch('/admin/:id', ...contentRead, validate({ body: adminUpda
 testimonialRouter.delete('/admin/:id', ...contentWrite, testimonialAdmin.remove);
 testimonialRouter.post('/', validate({ body: submitTestimonialSchema }), submitTestimonial);
 testimonialRouter.get('/', publicTestimonials);
-
-/* --------------------------------- coupons -------------------------------- */
-
-export const couponRouter = Router();
-couponRouter.post(
-  '/validate',
-  validate({ body: z.object({ code: z.string().min(1).max(40), amount: z.coerce.number().positive() }) }),
-  validateCoupon,
-);
-couponRouter.get('/admin/all', ...contentRead, couponAdmin.list);
-couponRouter.post('/', ...contentWrite, validate({ body: createCouponSchema }), couponAdmin.create);
-couponRouter.patch('/:id', ...contentWrite, validate({ body: updateCouponSchema }), couponAdmin.update);
-couponRouter.delete('/:id', ...contentWrite, couponAdmin.remove);
 
 /* -------------------------------- enquiries ------------------------------- */
 

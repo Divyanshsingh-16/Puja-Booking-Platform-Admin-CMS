@@ -3,11 +3,9 @@ import { authRouter } from './auth.routes';
 import { pujaCategoryRouter, pujaRouter } from './puja.routes';
 import { calendarRouter, muhuratRouter, timeSlotRouter } from './muhurat.routes';
 import { bookingRouter } from './booking.routes';
-import { paymentRouter } from './payment.routes';
 import {
   blogCategoryRouter,
   blogRouter,
-  couponRouter,
   enquiryRouter,
   faqRouter,
   galleryRouter,
@@ -66,7 +64,6 @@ apiRouter.use('/calendar', calendarRouter);
 apiRouter.use('/muhurat', muhuratRouter);
 apiRouter.use('/time-slots', timeSlotRouter);
 apiRouter.use('/bookings', bookingRouter);
-apiRouter.use('/payments', paymentRouter);
 apiRouter.use('/blogs', blogRouter);
 apiRouter.use('/blog-categories', blogCategoryRouter);
 apiRouter.use('/gallery', galleryRouter);
@@ -74,7 +71,6 @@ apiRouter.use('/faqs', faqRouter);
 apiRouter.use('/pages', pageRouter);
 apiRouter.use('/menus', menuRouter);
 apiRouter.use('/testimonials', testimonialRouter);
-apiRouter.use('/coupons', couponRouter);
 apiRouter.use('/enquiries', enquiryRouter);
 apiRouter.use('/notifications', notificationRouter);
 apiRouter.use('/admin-users', adminUserRouter);

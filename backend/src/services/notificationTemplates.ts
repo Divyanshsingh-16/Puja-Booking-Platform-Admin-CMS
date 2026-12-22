@@ -3,12 +3,9 @@ import type { Locale } from '@pandit/shared';
 export type NotificationEvent =
   | 'booking_received'
   | 'booking_confirmed'
-  | 'payment_success'
-  | 'payment_failed'
   | 'booking_cancelled'
   | 'reschedule_approved'
-  | 'booking_reminder'
-  | 'refund_processed';
+  | 'booking_reminder';
 
 export interface TemplateContext {
   name: string;
@@ -16,7 +13,6 @@ export interface TemplateContext {
   pujaName: string;
   date: string;
   time: string;
-  amount: string;
   locale: Locale;
 }
 
@@ -56,40 +52,16 @@ const COPY: Record<
       intro: 'पंडित जी ने आपकी पूजा बुकिंग की पुष्टि कर दी है। हम आपका स्वागत करने के लिए प्रतीक्षारत हैं।',
     },
   },
-  payment_success: {
-    en: {
-      subject: 'Payment received - {bookingId}',
-      heading: 'Payment received',
-      intro: 'We received your payment. A receipt is available in your account.',
-    },
-    hi: {
-      subject: 'भुगतान प्राप्त - {bookingId}',
-      heading: 'भुगतान प्राप्त हुआ',
-      intro: 'आपका भुगतान प्राप्त हो गया। रसीद आपके खाते में उपलब्ध है।',
-    },
-  },
-  payment_failed: {
-    en: {
-      subject: 'Payment failed - {bookingId}',
-      heading: 'Your payment could not be completed',
-      intro: 'Your payment did not go through. Your booking is still pending and no money was captured.',
-    },
-    hi: {
-      subject: 'भुगतान असफल - {bookingId}',
-      heading: 'आपका भुगतान पूर्ण नहीं हो सका',
-      intro: 'आपका भुगतान नहीं हुआ। आपकी बुकिंग अभी लंबित है और कोई राशि नहीं ली गई।',
-    },
-  },
   booking_cancelled: {
     en: {
       subject: 'Booking cancelled - {bookingId}',
       heading: 'Your booking was cancelled',
-      intro: 'Your booking has been cancelled. If a refund is due it will be processed per our refund policy.',
+      intro: 'Your booking has been cancelled. Please contact us on WhatsApp or by phone for any further assistance.',
     },
     hi: {
       subject: 'बुकिंग रद्द - {bookingId}',
       heading: 'आपकी बुकिंग रद्द हुई',
-      intro: 'आपकी बुकिंग रद्द कर दी गई है। यदि धनवापसी देय है तो वह हमारी रिफंड नीति के अनुसार होगी।',
+      intro: 'आपकी बुकिंग रद्द कर दी गई है। किसी भी सहायता हेतु कृपया व्हाट्सऐप या फोन पर संपर्क करें।',
     },
   },
   reschedule_approved: {
@@ -116,18 +88,6 @@ const COPY: Record<
       intro: 'आपकी निर्धारित पूजा का स्मरण। कृपया थोड़ा पहले पहुँचें।',
     },
   },
-  refund_processed: {
-    en: {
-      subject: 'Refund processed - {bookingId}',
-      heading: 'Your refund was processed',
-      intro: 'Your refund has been processed with the payment provider. Bank timelines may apply.',
-    },
-    hi: {
-      subject: 'धनवापसी पूर्ण - {bookingId}',
-      heading: 'आपकी धनवापसी प्रक्रिया पूर्ण हुई',
-      intro: 'आपकी धनवापसी भुगतान प्रदाता के माध्यम से संसाधित की गई है। बैंक समय ले सकता है।',
-    },
-  },
 };
 
 function fill(text: string, ctx: TemplateContext): string {
@@ -147,39 +107,36 @@ export function renderNotificationTemplate(event: NotificationEvent, ctx: Templa
     [locale === 'hi' ? 'पूजा' : 'Puja', ctx.pujaName],
     [locale === 'hi' ? 'तिथि' : 'Date', ctx.date],
     [locale === 'hi' ? 'समय' : 'Time', ctx.time],
-    [locale === 'hi' ? 'राशि' : 'Amount', ctx.amount],
   ];
 
   const emailText = [heading, '', intro, '', ...rows.map(([label, value]) => `${label}: ${value}`)].join('\n');
   const emailHtml = `<!doctype html>
-<html><body style="margin:0;padding:24px;background:#FFF9F0;font-family:Georgia,serif;color:#30251F">
-  <table role="presentation" width="100%" style="max-width:560px;margin:0 auto;background:#ffffff;border:1px solid #E8D8BF;border-radius:8px;overflow:hidden">
-    <tr><td style="background:#8F3028;padding:20px 24px;color:#FFF9F0">
+<html><body style="margin:0;padding:24px;background:#FAF6EF;font-family:Georgia,serif;color:#2B1D12">
+  <table role="presentation" width="100%" style="max-width:560px;margin:0 auto;background:#FFFDF9;border:1px solid #E8DCC8;border-radius:8px;overflow:hidden">
+    <tr><td style="background:#E66A12;padding:20px 24px;color:#FFFFFF">
       <div style="font-size:20px;letter-spacing:0.5px">Pandit Ji Puja Services</div>
-      <div style="font-size:12px;color:#F3E7D2">Trimbakeshwar</div>
+      <div style="font-size:12px;color:#FFFFFF;opacity:0.85">Trimbakeshwar</div>
     </td></tr>
     <tr><td style="padding:24px">
-      <h1 style="font-size:22px;margin:0 0 12px;color:#8F3028">${heading}</h1>
+      <h1 style="font-size:22px;margin:0 0 12px;color:#2B1D12">${heading}</h1>
       <p style="font-size:15px;line-height:1.6;margin:0 0 16px">${intro}</p>
       <table role="presentation" style="width:100%;font-size:14px;border-collapse:collapse">
         ${rows
           .map(
             ([label, value]) =>
-              `<tr><td style="padding:8px 0;color:#7a6a5c;border-bottom:1px solid #F3E7D2">${label}</td><td style="padding:8px 0;text-align:right;border-bottom:1px solid #F3E7D2">${value}</td></tr>`,
+              `<tr><td style="padding:8px 0;color:#6E5A49;border-bottom:1px solid #F3ECE0">${label}</td><td style="padding:8px 0;text-align:right;border-bottom:1px solid #F3ECE0">${value}</td></tr>`,
           )
           .join('')}
       </table>
-      <p style="font-size:12px;color:#7a6a5c;margin-top:24px">${locale === 'hi' ? 'यह एक स्वचालित सूचना है। कृपया इस ईमेल का उत्तर न दें।' : 'This is an automated notification. Please do not reply to this email.'}</p>
+      <p style="font-size:12px;color:#6E5A49;margin-top:24px">${locale === 'hi' ? 'यह एक स्वचालित सूचना है। कृपया इस ईमेल का उत्तर न दें।' : 'This is an automated notification. Please do not reply to this email.'}</p>
     </td></tr>
   </table>
 </body></html>`;
 
-  const whatsappBody = `${heading}\n${ctx.bookingId} · ${ctx.pujaName}\n${ctx.date} ${ctx.time}\n${ctx.amount}`;
+  const whatsappBody = `${heading}\n${ctx.bookingId} · ${ctx.pujaName}\n${ctx.date} ${ctx.time}`;
   const templatedEvents: Partial<Record<NotificationEvent, string>> = {
     booking_received: 'booking_received',
     booking_confirmed: 'booking_confirmed',
-    payment_success: 'payment_success',
-    payment_failed: 'payment_failed',
     booking_cancelled: 'booking_cancelled',
     reschedule_approved: 'reschedule_approved',
     booking_reminder: 'booking_reminder',
@@ -196,7 +153,7 @@ export function renderNotificationTemplate(event: NotificationEvent, ctx: Templa
           whatsappTemplate: {
             name: templateName,
             language: locale === 'hi' ? 'hi' : 'en',
-            parameters: [ctx.name, ctx.bookingId, ctx.pujaName, `${ctx.date} ${ctx.time}`, ctx.amount],
+            parameters: [ctx.name, ctx.bookingId, ctx.pujaName, `${ctx.date} ${ctx.time}`],
           },
         }
       : {}),

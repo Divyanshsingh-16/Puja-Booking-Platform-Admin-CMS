@@ -1,7 +1,6 @@
 import type { Request, Response } from 'express';
 import { Booking } from '../models/Booking';
 import { BookingHistory } from '../models/BookingHistory';
-import { Payment } from '../models/Payment';
 import { ApiError } from '../utils/ApiError';
 import { asyncHandler } from '../utils/asyncHandler';
 import { buildPaginationMeta, parsePagination, sendSuccess } from '../utils/apiResponse';
@@ -68,11 +67,7 @@ export const myBookingDetail = asyncHandler(async (req: Request, res: Response) 
     .populate('puja', 'name slug price durationMinutes featuredImage')
     .lean();
   if (!booking) throw ApiError.notFound('Booking not found');
-  const payments = await Payment.find({ booking: booking._id, status: 'paid' })
-    .select('amount mode status receipt paidAt createdAt')
-    .sort({ createdAt: -1 })
-    .lean();
-  sendSuccess(res, { ...toPublicBooking(booking as unknown as Record<string, unknown>), payments });
+  sendSuccess(res, toPublicBooking(booking as unknown as Record<string, unknown>));
 });
 
 export const cancelBookingRequest = asyncHandler(async (req: Request, res: Response) => {
@@ -102,7 +97,6 @@ export const adminListBookings = asyncHandler(async (req: Request, res: Response
   const { page, limit, skip } = parsePagination(req.query);
   const filter: Record<string, unknown> = { isDeleted: false };
   if (typeof req.query.status === 'string' && req.query.status) filter.status = req.query.status;
-  if (typeof req.query.paymentStatus === 'string' && req.query.paymentStatus) filter.paymentStatus = req.query.paymentStatus;
   if (typeof req.query.puja === 'string' && req.query.puja) filter.puja = req.query.puja;
   if (req.query.from || req.query.to) {
     filter.pujaDate = {
@@ -142,11 +136,8 @@ export const adminGetBooking = asyncHandler(async (req: Request, res: Response) 
     .populate('timeSlot', 'startTime endTime')
     .lean();
   if (!booking) throw ApiError.notFound('Booking not found');
-  const [history, payments] = await Promise.all([
-    BookingHistory.find({ booking: booking._id }).sort({ createdAt: -1 }).lean(),
-    Payment.find({ booking: booking._id }).sort({ createdAt: -1 }).lean(),
-  ]);
-  sendSuccess(res, { ...booking, history, payments });
+  const history = await BookingHistory.find({ booking: booking._id }).sort({ createdAt: -1 }).lean();
+  sendSuccess(res, { ...booking, history });
 });
 
 export const adminUpdateBookingStatus = asyncHandler(async (req: Request, res: Response) => {

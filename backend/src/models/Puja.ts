@@ -31,7 +31,6 @@ const pujaSchema = new Schema(
     preparation: { type: bilingualSchema, default: () => ({ en: '', hi: '' }) },
     durationMinutes: { type: Number, required: true, min: 15, max: 24 * 60 },
     price: { type: Number, required: true, min: 0 },
-    advanceAmount: { type: Number, default: 0, min: 0 },
     priceOnRequest: { type: Boolean, default: false },
     featuredImage: { type: mediaSchema, default: null },
     gallery: { type: [mediaSchema], default: [] },

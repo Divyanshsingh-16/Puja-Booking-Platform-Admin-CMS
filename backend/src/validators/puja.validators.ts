@@ -29,7 +29,6 @@ export const createPujaSchema = z.object({
   preparation: bilingualSchema.optional(),
   durationMinutes: z.coerce.number().int().min(15).max(1440),
   price: z.coerce.number().min(0),
-  advanceAmount: z.coerce.number().min(0).optional(),
   priceOnRequest: z.boolean().optional(),
   featuredImage: mediaSchema.nullable().optional(),
   gallery: z.array(mediaSchema).optional(),

@@ -21,8 +21,6 @@ export const createBookingSchema = z.object({
   muhuratDateId: objectIdSchema,
   timeSlotId: objectIdSchema,
   devotee: devoteeSchema,
-  paymentMode: z.enum(['advance', 'full']).default('advance'),
-  couponCode: z.string().trim().max(40).optional(),
   termsAccepted: z.literal(true, { errorMap: () => ({ message: 'You must accept the terms and cancellation policy' }) }),
 });
 
@@ -36,7 +34,6 @@ export const listBookingsQuerySchema = z.object({
   limit: z.coerce.number().int().positive().max(100).optional(),
   search: z.string().trim().max(200).optional(),
   status: z.enum(BOOKING_STATUSES).optional(),
-  paymentStatus: z.enum(['unpaid', 'advance_paid', 'paid', 'failed', 'refund_pending', 'refunded']).optional(),
   puja: objectIdSchema.optional(),
   from: z.coerce.date().optional(),
   to: z.coerce.date().optional(),

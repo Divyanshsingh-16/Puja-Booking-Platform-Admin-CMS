@@ -120,24 +120,6 @@ export const adminUpdateTestimonialSchema = z.object({
   isFeatured: z.boolean().optional(),
 });
 
-/* ---------------------------------- coupon -------------------------------- */
-
-export const createCouponSchema = z.object({
-  code: z.string().trim().min(3).max(40),
-  description: bilingualSchema.optional(),
-  discountType: z.enum(['percent', 'fixed']),
-  value: z.coerce.number().positive(),
-  maxDiscount: z.coerce.number().min(0).optional(),
-  minAmount: z.coerce.number().min(0).optional(),
-  usageLimit: z.coerce.number().int().min(0).optional(),
-  perUserLimit: z.coerce.number().int().min(1).optional(),
-  validFrom: z.coerce.date().optional(),
-  validTo: z.coerce.date().nullable().optional(),
-  isActive: z.boolean().optional(),
-});
-
-export const updateCouponSchema = createCouponSchema.partial();
-
 /* --------------------------------- enquiry -------------------------------- */
 
 export const createEnquirySchema = z.object({

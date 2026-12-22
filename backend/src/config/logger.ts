@@ -21,8 +21,8 @@ function serialize(meta: unknown): string {
 }
 
 /**
- * Minimal structured logger. Never log request bodies, tokens, passwords or
- * payment payloads - callers pass only safe metadata.
+ * Minimal structured logger. Never log request bodies, tokens or passwords -
+ * callers pass only safe metadata.
  */
 export const logger = {
   debug(message: string, meta?: unknown) {

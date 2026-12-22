@@ -17,7 +17,6 @@ export interface NotifyInput {
   pujaName: string;
   date: string;
   time: string;
-  amount: string;
 }
 
 export interface NotifyResult {
@@ -80,7 +79,6 @@ export async function notifyBookingEvent(input: NotifyInput): Promise<NotifyResu
     pujaName: input.pujaName,
     date: input.date,
     time: input.time,
-    amount: input.amount,
     locale: input.locale,
   };
   const rendered = renderNotificationTemplate(input.event, ctx);

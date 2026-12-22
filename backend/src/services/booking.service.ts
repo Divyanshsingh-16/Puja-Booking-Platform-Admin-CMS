@@ -4,16 +4,13 @@ import { CAPACITY_HOLDING_STATUSES, type BookingStatus } from '@pandit/shared';
 import { logger } from '../config/logger';
 import { Booking } from '../models/Booking';
 import { BookingHistory } from '../models/BookingHistory';
-import { Coupon } from '../models/Coupon';
 import { Customer } from '../models/Customer';
 import { MuhuratDate } from '../models/MuhuratDate';
 import { Puja } from '../models/Puja';
 import { TimeSlot } from '../models/TimeSlot';
-import { WebsiteSettings } from '../models/WebsiteSettings';
 import { ApiError } from '../utils/ApiError';
 import { moveSlot, releaseSlot, reserveSlot, toDayStart } from './availability.service';
 import { notifyBookingEvent } from './notification.service';
-import { calculatePricing, checkCoupon, type CouponLike } from './pricing.service';
 
 export interface DevoteeInput {
   name: string;
@@ -34,8 +31,6 @@ export interface CreateBookingInput {
   muhuratDateId: string;
   timeSlotId: string;
   devotee: DevoteeInput;
-  paymentMode: 'advance' | 'full';
-  couponCode?: string;
   termsAccepted: true;
 }
 
@@ -81,29 +76,6 @@ export async function createBooking(input: CreateBookingInput, userId?: string) 
   if (!slot) throw ApiError.notFound('Selected time slot is not available');
   if (slot.bookedCount >= slot.capacity) throw ApiError.conflict('This time slot is fully booked', 'SLOT_FULL');
 
-  const settings = await WebsiteSettings.findOne({ key: 'site' }).lean();
-  const advancePercentage = settings?.booking?.advancePercentage ?? 30;
-
-  let coupon: (CouponLike & { _id: unknown }) | null = null;
-  if (input.couponCode) {
-    const couponDoc = await Coupon.findOne({ code: input.couponCode.toUpperCase() }).lean();
-    if (!couponDoc) throw ApiError.badRequest('Coupon code is invalid');
-    const check = checkCoupon(couponDoc as CouponLike);
-    if (!check.valid) throw ApiError.badRequest(`Coupon cannot be applied (${check.reason})`);
-    if ((couponDoc.minAmount ?? 0) > puja.price) {
-      throw ApiError.badRequest(`Coupon requires a minimum booking amount of ₹${couponDoc.minAmount}`);
-    }
-    coupon = couponDoc as unknown as CouponLike & { _id: unknown };
-  }
-
-  const pricing = calculatePricing({
-    pujaPrice: puja.price,
-    pujaAdvanceAmount: puja.advanceAmount,
-    advancePercentage,
-    paymentMode: input.paymentMode,
-    coupon: coupon as CouponLike | null,
-  });
-
   let customer;
   try {
     customer = await Customer.findOneAndUpdate(
@@ -131,38 +103,9 @@ export async function createBooking(input: CreateBookingInput, userId?: string) 
   }
   if (!customer) throw ApiError.internal('Could not resolve customer');
 
-  let couponIncremented = false;
-  if (coupon) {
-    // Per-devotee limit: count this customer's live bookings with the coupon.
-    const priorUses = await Booking.countDocuments({
-      customer: customer._id,
-      coupon: coupon._id,
-      isDeleted: false,
-      status: { $nin: ['cancelled', 'rejected', 'refunded'] },
-    });
-    if (priorUses >= (coupon.perUserLimit ?? 1)) {
-      throw ApiError.badRequest('Coupon usage limit reached for this devotee', undefined, 'COUPON_USER_LIMIT');
-    }
-    const updated = await Coupon.findOneAndUpdate(
-      {
-        _id: coupon._id,
-        isActive: true,
-        $or: [{ usageLimit: 0 }, { $expr: { $lt: ['$usedCount', '$usageLimit'] } }],
-      },
-      { $inc: { usedCount: 1 } },
-    );
-    if (!updated) throw ApiError.badRequest('Coupon has reached its usage limit');
-    couponIncremented = true;
-  }
+  await reserveSlot(input.muhuratDateId, input.timeSlotId);
 
-  try {
-    await reserveSlot(input.muhuratDateId, input.timeSlotId);
-  } catch (error) {
-    if (couponIncremented && coupon) await Coupon.updateOne({ _id: coupon._id }, { $inc: { usedCount: -1 } });
-    throw error;
-  }
-
-  // No online gateway is integrated: every request awaits staff verification.
+  // Every enquiry awaits staff verification; no payment step exists.
   const initialStatus: BookingStatus = 'pending_verification';
 
   let booking;
@@ -180,19 +123,7 @@ export async function createBooking(input: CreateBookingInput, userId?: string) 
           slotStartTime: slot.startTime,
           slotEndTime: slot.endTime,
           devotee: input.devotee,
-          amount: {
-            pujaPrice: pricing.pujaPrice,
-            couponDiscount: pricing.couponDiscount,
-            totalAmount: pricing.totalAmount,
-            advanceAmount: pricing.advanceAmount,
-            paidAmount: 0,
-            balanceAmount: pricing.totalAmount,
-            paymentMode: pricing.paymentMode,
-            currency: 'INR',
-          },
-          coupon: coupon?._id ?? null,
           status: initialStatus,
-          paymentStatus: 'unpaid',
           source: 'website',
         });
         break;
@@ -204,7 +135,6 @@ export async function createBooking(input: CreateBookingInput, userId?: string) 
     }
   } catch (error) {
     await releaseSlot(input.muhuratDateId, input.timeSlotId);
-    if (couponIncremented && coupon) await Coupon.updateOne({ _id: coupon._id }, { $inc: { usedCount: -1 } });
     throw error;
   }
 
@@ -222,7 +152,6 @@ export async function createBooking(input: CreateBookingInput, userId?: string) 
     toStatus: initialStatus,
     note: '',
     actorLabel: userId ? 'customer' : 'guest',
-    metadata: { pujaPrice: pricing.pujaPrice, couponDiscount: pricing.couponDiscount },
   });
 
   try {
@@ -234,7 +163,6 @@ export async function createBooking(input: CreateBookingInput, userId?: string) 
       pujaName: puja.name.en,
       date: formatDate(muhurat.date),
       time: `${slot.startTime} - ${slot.endTime}`,
-      amount: `₹${pricing.totalAmount}`,
     });
   } catch (error) {
     logger.warn('Booking notification failed', error instanceof Error ? { name: error.name } : undefined);
@@ -244,16 +172,13 @@ export async function createBooking(input: CreateBookingInput, userId?: string) 
 }
 
 const ALLOWED_TRANSITIONS: Record<BookingStatus, BookingStatus[]> = {
-  new: ['pending_verification', 'pending_payment', 'rejected', 'cancelled'],
-  pending_verification: ['confirmed', 'rejected', 'cancelled', 'pending_payment'],
-  pending_payment: ['pending_verification', 'confirmed', 'cancelled', 'rejected'],
-  confirmed: ['completed', 'cancelled', 'reschedule_requested', 'refund_pending'],
+  new: ['pending_verification', 'rejected', 'cancelled'],
+  pending_verification: ['confirmed', 'rejected', 'cancelled'],
+  confirmed: ['completed', 'cancelled', 'reschedule_requested'],
   reschedule_requested: ['confirmed', 'cancelled'],
-  completed: ['refund_pending'],
+  completed: [],
   rejected: [],
-  cancelled: ['refund_pending'],
-  refund_pending: ['refunded', 'cancelled'],
-  refunded: [],
+  cancelled: [],
 };
 
 export function assertTransitionAllowed(from: BookingStatus, to: BookingStatus): void {
@@ -265,7 +190,7 @@ export function assertTransitionAllowed(from: BookingStatus, to: BookingStatus):
 
 /**
  * Frees the seat/day capacity for a booking exactly once. The claim is atomic so
- * concurrent admin actions or payment webhooks cannot decrement counters twice.
+ * concurrent admin actions cannot decrement counters twice.
  */
 export async function releaseBookingCapacity(bookingId: string): Promise<boolean> {
   const booking = await Booking.findOne({ _id: bookingId, capacityReleased: false })
@@ -299,7 +224,7 @@ export async function updateBookingStatus(
   actor: ActorInfo,
   note = '',
 ) {
-  const booking = await Booking.findOne({ _id: bookingId, isDeleted: false }).populate('puja', 'name slug price');
+  const booking = await Booking.findOne({ _id: bookingId, isDeleted: false }).populate('puja', 'name slug');
   if (!booking) throw ApiError.notFound('Booking not found');
 
   const from = booking.status as BookingStatus;
@@ -311,8 +236,6 @@ export async function updateBookingStatus(
   }
 
   booking.status = status;
-  if (status === 'refunded') booking.paymentStatus = 'refunded';
-  if (status === 'refund_pending') booking.paymentStatus = 'refund_pending';
   await booking.save();
 
   await BookingHistory.create({
@@ -341,7 +264,6 @@ export async function updateBookingStatus(
         pujaName: puja?.name?.en ?? '',
         date: formatDate(booking.pujaDate),
         time: `${booking.slotStartTime} - ${booking.slotEndTime}`,
-        amount: `₹${booking.amount.totalAmount}`,
       });
     } catch (error) {
       logger.warn('Status notification failed', error instanceof Error ? { name: error.name } : undefined);
@@ -358,7 +280,7 @@ export async function requestCancellation(bookingId: string, phone: string, reas
     'devotee.phone': phone,
   });
   if (!booking) throw ApiError.notFound('Booking not found');
-  if (['cancelled', 'rejected', 'completed', 'refunded'].includes(booking.status)) {
+  if (['cancelled', 'rejected', 'completed'].includes(booking.status)) {
     throw ApiError.badRequest('This booking cannot be cancelled');
   }
   await BookingHistory.create({
@@ -471,13 +393,11 @@ export function toPublicBooking(booking: Record<string, unknown>) {
     id: String(booking._id),
     bookingId: booking.bookingId,
     status: booking.status,
-    paymentStatus: booking.paymentStatus,
     puja: booking.puja,
     pujaDate: booking.pujaDate,
     slotStartTime: booking.slotStartTime,
     slotEndTime: booking.slotEndTime,
     devotee: booking.devotee,
-    amount: booking.amount,
     rescheduleRequest: booking.rescheduleRequest,
     createdAt: booking.createdAt,
   };

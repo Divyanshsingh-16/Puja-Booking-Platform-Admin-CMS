@@ -188,7 +188,6 @@ export const getPublicSettings = asyncHandler(async (_req: Request, res: Respons
       ? { enabled: true, text: settings.announcement.text, link: settings.announcement.link }
       : { enabled: false, text: { en: '', hi: '' }, link: '' },
     booking: {
-      advancePercentage: settings?.booking?.advancePercentage ?? 30,
       allowGuestCheckout: settings?.booking?.allowGuestCheckout ?? true,
       cancellationPolicy: settings?.booking?.cancellationPolicy ?? { en: '', hi: '' },
       maxDevoteesPerBooking: settings?.booking?.maxDevoteesPerBooking ?? 20,
@@ -226,16 +225,7 @@ export const getIntegrationStatus = asyncHandler(async (_req: Request, res: Resp
 
 /* --------------------------------- reports -------------------------------- */
 
-function rangeFilter(req: Request): Record<string, Date> {
-  const filter: Record<string, Date> = {};
-  if (req.query.from) filter.$gte = new Date(String(req.query.from));
-  if (req.query.to) filter.$lte = new Date(String(req.query.to));
-  return filter;
-}
-
-export const dashboardReport = asyncHandler(async (req: Request, res: Response) => {
-  const dateFilter = rangeFilter(req);
-  const range = Object.keys(dateFilter).length ? { createdAt: dateFilter } : {};
+export const dashboardReport = asyncHandler(async (_req: Request, res: Response) => {
   const todayStart = new Date();
   todayStart.setHours(0, 0, 0, 0);
   const todayEnd = new Date(todayStart);
@@ -245,8 +235,6 @@ export const dashboardReport = asyncHandler(async (req: Request, res: Response) 
     statusCounts,
     totalBookings,
     todayBookings,
-    revenueAgg,
-    pendingPayments,
     upcomingDates,
     recentBookings,
     recentCustomers,
@@ -258,22 +246,6 @@ export const dashboardReport = asyncHandler(async (req: Request, res: Response) 
     Booking.aggregate([{ $match: { isDeleted: false } }, { $group: { _id: '$status', count: { $sum: 1 } } }]),
     Booking.countDocuments({ isDeleted: false }),
     Booking.countDocuments({ isDeleted: false, createdAt: { $gte: todayStart, $lt: todayEnd } }),
-    Booking.aggregate([
-      {
-        $match: {
-          isDeleted: false,
-          status: { $nin: ['cancelled', 'rejected', 'refunded'] },
-          paymentStatus: { $in: ['advance_paid', 'paid'] },
-          ...range,
-        },
-      },
-      { $group: { _id: null, total: { $sum: '$amount.paidAmount' } } },
-    ]),
-    Booking.countDocuments({
-      isDeleted: false,
-      paymentStatus: 'unpaid',
-      status: { $in: ['new', 'pending_verification', 'pending_payment'] },
-    }),
     MuhuratDate.countDocuments({ isDeleted: false, isPublished: true, date: { $gte: todayStart } }),
     Booking.find({ isDeleted: false })
       .populate('puja', 'name slug')
@@ -283,12 +255,11 @@ export const dashboardReport = asyncHandler(async (req: Request, res: Response) 
     Customer.find({ isDeleted: false }).sort({ createdAt: -1 }).limit(6).lean(),
     AuditLog.find().sort({ createdAt: -1 }).limit(8).lean(),
     Booking.aggregate([
-      { $match: { isDeleted: false, ...range } },
+      { $match: { isDeleted: false } },
       {
         $group: {
           _id: { $dateToString: { format: '%Y-%m', date: '$createdAt' } },
           bookings: { $sum: 1 },
-          revenue: { $sum: '$amount.paidAmount' },
         },
       },
       { $sort: { _id: 1 } },
@@ -315,12 +286,10 @@ export const dashboardReport = asyncHandler(async (req: Request, res: Response) 
     summary: {
       totalBookings,
       todayBookings,
-      pendingBookings: (counts.new ?? 0) + (counts.pending_verification ?? 0) + (counts.pending_payment ?? 0),
+      pendingBookings: (counts.new ?? 0) + (counts.pending_verification ?? 0),
       confirmedBookings: counts.confirmed ?? 0,
       completedBookings: counts.completed ?? 0,
       cancelledBookings: (counts.cancelled ?? 0) + (counts.rejected ?? 0),
-      totalRevenue: revenueAgg[0]?.total ?? 0,
-      pendingPayments,
       upcomingPujaDates: upcomingDates,
     },
     recentBookings,
@@ -328,32 +297,4 @@ export const dashboardReport = asyncHandler(async (req: Request, res: Response) 
     recentActivities,
     charts: { monthly, pujaDistribution, statusDistribution },
   });
-});
-
-export const revenueReport = asyncHandler(async (req: Request, res: Response) => {
-  const dateFilter = rangeFilter(req);
-  const match = {
-    isDeleted: false,
-    ...(Object.keys(dateFilter).length ? { createdAt: dateFilter } : {}),
-  };
-  const [payments, refunds, byPuja] = await Promise.all([
-    Booking.aggregate([
-      { $match: { ...match, paymentStatus: { $in: ['advance_paid', 'paid'] } } },
-      { $group: { _id: '$paymentStatus', count: { $sum: 1 }, amount: { $sum: '$amount.paidAmount' } } },
-    ]),
-    Booking.aggregate([
-      { $match: { ...match, paymentStatus: { $in: ['refund_pending', 'refunded'] } } },
-      { $group: { _id: '$paymentStatus', count: { $sum: 1 }, amount: { $sum: '$amount.paidAmount' } } },
-    ]),
-    Booking.aggregate([
-      { $match: { ...match, paymentStatus: { $in: ['advance_paid', 'paid'] } } },
-      { $group: { _id: '$puja', amount: { $sum: '$amount.paidAmount' }, count: { $sum: 1 } } },
-      { $sort: { amount: -1 } },
-      { $limit: 10 },
-      { $lookup: { from: 'pujas', localField: '_id', foreignField: '_id', as: 'puja' } },
-      { $unwind: { path: '$puja', preserveNullAndEmptyArrays: true } },
-      { $project: { _id: 0, puja: '$puja.name', amount: 1, count: 1 } },
-    ]),
-  ]);
-  sendSuccess(res, { payments, refunds, byPuja });
 });

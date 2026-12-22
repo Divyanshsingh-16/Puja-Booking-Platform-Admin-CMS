@@ -117,7 +117,7 @@ export const deletePuja = asyncHandler(async (req: Request, res: Response) => {
   const futureBookings = await Booking.countDocuments({
     puja: puja._id,
     pujaDate: { $gte: new Date() },
-    status: { $in: ['new', 'pending_verification', 'pending_payment', 'confirmed', 'reschedule_requested'] },
+    status: { $in: ['new', 'pending_verification', 'confirmed', 'reschedule_requested'] },
     isDeleted: false,
   });
   if (futureBookings > 0) {

@@ -33,7 +33,6 @@ const websiteSettingsSchema = new Schema(
       link: { type: String, default: '' },
     },
     booking: {
-      advancePercentage: { type: Number, default: 30, min: 0, max: 100 },
       allowGuestCheckout: { type: Boolean, default: true },
       requireAdminApproval: { type: Boolean, default: true },
       maxDevoteesPerBooking: { type: Number, default: 20, min: 1 },

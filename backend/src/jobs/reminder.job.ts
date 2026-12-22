@@ -38,7 +38,6 @@ export async function sendUpcomingReminders(now = new Date()): Promise<number> {
       pujaName: puja?.name.en ?? '',
       date: booking.pujaDate.toISOString().slice(0, 10),
       time: `${booking.slotStartTime} - ${booking.slotEndTime}`,
-      amount: `₹${booking.amount.totalAmount}`,
     });
     await BookingHistory.create({
       booking: booking._id,

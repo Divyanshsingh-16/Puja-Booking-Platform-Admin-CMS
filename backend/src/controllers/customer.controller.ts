@@ -30,7 +30,7 @@ export const getCustomer = asyncHandler(async (req: Request, res: Response) => {
   if (!customer) throw ApiError.notFound('Customer not found');
   const bookings = await Booking.find({ customer: customer._id, isDeleted: false })
     .populate('puja', 'name slug')
-    .select('bookingId status paymentStatus pujaDate amount createdAt')
+    .select('bookingId status pujaDate slotStartTime slotEndTime createdAt')
     .sort({ createdAt: -1 })
     .limit(20)
     .lean();

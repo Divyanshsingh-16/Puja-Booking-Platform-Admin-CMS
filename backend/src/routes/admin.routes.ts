@@ -12,7 +12,6 @@ import {
   listPermissions,
   listRoles,
   resetAdminUserPassword,
-  revenueReport,
   updateAdminUser,
   updateSettings,
 } from '../controllers/admin.controller';
@@ -62,7 +61,6 @@ settingsRouter.put('/', requirePermission(PERMISSIONS.SETTINGS_WRITE), validate(
 export const reportRouter = Router();
 reportRouter.use(protect, requireAdmin, requirePermission(PERMISSIONS.REPORTS_READ));
 reportRouter.get('/dashboard', dashboardReport);
-reportRouter.get('/revenue', revenueReport);
 
 export const customerRouter = Router();
 customerRouter.use(protect, requireAdmin);

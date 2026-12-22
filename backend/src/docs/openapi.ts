@@ -18,7 +18,6 @@ export const openApiSpec = {
     { name: 'Pujas' },
     { name: 'Calendar' },
     { name: 'Bookings' },
-    { name: 'Payments' },
     { name: 'Content' },
     { name: 'Admin' },
   ],
@@ -68,19 +67,12 @@ export const openApiSpec = {
             enum: [
               'new',
               'pending_verification',
-              'pending_payment',
               'confirmed',
               'completed',
               'rejected',
               'cancelled',
               'reschedule_requested',
-              'refund_pending',
-              'refunded',
             ],
-          },
-          paymentStatus: {
-            type: 'string',
-            enum: ['unpaid', 'advance_paid', 'paid', 'failed', 'refund_pending', 'refunded'],
           },
           amount: {
             type: 'object',
@@ -279,7 +271,7 @@ export const openApiSpec = {
         tags: ['Bookings'],
         summary: 'Create a booking request (guest or customer)',
         description:
-          'Atomically reserves capacity. Returns a booking that is NOT confirmed: it is pending payment or verification. Prices are always recomputed on the server.',
+          'Atomically reserves capacity. Returns a booking that is NOT confirmed: it always awaits staff verification. No payment is collected online.',
         requestBody: {
           required: true,
           content: {
@@ -291,8 +283,6 @@ export const openApiSpec = {
                   pujaId: { type: 'string' },
                   muhuratDateId: { type: 'string' },
                   timeSlotId: { type: 'string' },
-                  paymentMode: { type: 'string', enum: ['advance', 'full'] },
-                  couponCode: { type: 'string' },
                   termsAccepted: { type: 'boolean', enum: [true] },
                   devotee: {
                     type: 'object',
@@ -344,16 +334,16 @@ export const openApiSpec = {
       get: { tags: ['Bookings'], summary: 'List bookings (admin)', security: [{ bearerAuth: [] }], responses: { '200': { description: 'Paginated bookings' }, '403': { $ref: '#/components/responses/Forbidden' } } },
     },
     '/bookings/admin/{id}': {
-      get: { tags: ['Bookings'], summary: 'Booking detail with history and payments (admin)', security: [{ bearerAuth: [] }], responses: { '200': { description: 'Booking detail' } } },
+      get: { tags: ['Bookings'], summary: 'Booking detail with history (admin)', security: [{ bearerAuth: [] }], responses: { '200': { description: 'Booking detail' } } },
     },
     '/bookings/admin/{id}/status': {
       patch: {
         tags: ['Bookings'],
         summary: 'Update booking status (admin)',
-        description: 'Transitions are validated. Confirmation requires the advance payment when the gateway is enabled.',
+        description: 'Transitions are validated by the booking status workflow.',
         security: [{ bearerAuth: [] }],
         requestBody: { required: true, content: { 'application/json': { schema: { type: 'object', required: ['status'], properties: { status: { type: 'string' }, note: { type: 'string' } } } } } },
-        responses: { '200': { description: 'Updated' }, '400': { description: 'Invalid transition or missing payment' } },
+        responses: { '200': { description: 'Updated' }, '400': { description: 'Invalid transition' } },
       },
     },
     '/settings/public': {

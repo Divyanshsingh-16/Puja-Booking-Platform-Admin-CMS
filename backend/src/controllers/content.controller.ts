@@ -5,14 +5,12 @@ import { FAQ } from '../models/FAQ';
 import { Page } from '../models/Page';
 import { Menu } from '../models/Menu';
 import { Testimonial } from '../models/Testimonial';
-import { Coupon } from '../models/Coupon';
 import { Enquiry } from '../models/Enquiry';
 import { Booking } from '../models/Booking';
 import { ApiError } from '../utils/ApiError';
 import { asyncHandler } from '../utils/asyncHandler';
 import { sendSuccess } from '../utils/apiResponse';
 import { createCrudControllers, createPublicDetailHandler, createPublicListHandler } from '../utils/crud';
-import { checkCoupon, calculatePricing } from '../services/pricing.service';
 
 /* ---------------------------------- blogs --------------------------------- */
 
@@ -179,28 +177,6 @@ export const moderateTestimonial = asyncHandler(async (req: Request, res: Respon
   const testimonial = await Testimonial.findByIdAndUpdate(req.params.id, { $set: update }, { new: true });
   if (!testimonial) throw ApiError.notFound('Testimonial not found');
   sendSuccess(res, testimonial, { message: 'Testimonial moderated' });
-});
-
-/* --------------------------------- coupons -------------------------------- */
-
-export const couponAdmin = createCrudControllers({ model: Coupon, resource: 'coupon', searchFields: ['code'], softDelete: false });
-
-export const validateCoupon = asyncHandler(async (req: Request, res: Response) => {
-  const { code, amount } = req.body as { code: string; amount: number };
-  const coupon = await Coupon.findOne({ code: code.toUpperCase() }).lean();
-  if (!coupon) throw ApiError.badRequest('Coupon code is invalid');
-  const check = checkCoupon(coupon);
-  if (!check.valid) throw ApiError.badRequest(`Coupon cannot be applied (${check.reason})`);
-  if ((coupon.minAmount ?? 0) > amount) {
-    throw ApiError.badRequest(`Coupon requires a minimum booking amount of ₹${coupon.minAmount}`);
-  }
-  const pricing = calculatePricing({ pujaPrice: amount, paymentMode: 'full', coupon });
-  sendSuccess(res, {
-    code: coupon.code,
-    discount: pricing.couponDiscount,
-    totalAfterDiscount: pricing.totalAmount,
-    description: coupon.description,
-  });
 });
 
 /* -------------------------------- enquiries ------------------------------- */
