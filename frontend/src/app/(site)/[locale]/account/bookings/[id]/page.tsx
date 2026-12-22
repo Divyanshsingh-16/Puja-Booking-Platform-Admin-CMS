@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
-import { ArrowLeft, CalendarDays, Clock, Download, RefreshCcw, TriangleAlert, XCircle } from 'lucide-react';
+import { ArrowLeft, CalendarDays, Clock, RefreshCcw, TriangleAlert, XCircle } from 'lucide-react';
 import { toast } from 'sonner';
 import { Link } from '@/i18n/navigation';
 import { Badge } from '@/components/ui/badge';
@@ -13,9 +13,8 @@ import { Label } from '@/components/ui/label';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Textarea } from '@/components/ui/textarea';
 import { api } from '@/lib/api';
-import { bookingStatusLabel, bookingStatusVariant, paymentStatusLabel } from '@/lib/booking-utils';
-import { openReceipt } from '@/lib/receipt';
-import { formatCurrency, formatDate, localized } from '@/lib/utils';
+import { bookingStatusLabel, bookingStatusVariant } from '@/lib/booking-utils';
+import { formatDate, localized } from '@/lib/utils';
 import type { PublicBooking } from '@/types/api';
 
 type Action = 'cancel' | 'reschedule' | null;
@@ -111,7 +110,6 @@ export default function BookingDetailPage() {
           </div>
           <div className="flex flex-col items-end gap-1.5">
             <Badge variant={bookingStatusVariant(booking.status)}>{bookingStatusLabel(booking.status, locale)}</Badge>
-            <Badge variant="secondary">{paymentStatusLabel(booking.paymentStatus)}</Badge>
           </div>
         </div>
 
@@ -128,42 +126,12 @@ export default function BookingDetailPage() {
             </dt>
             <dd className="mt-1">{booking.slotStartTime} – {booking.slotEndTime}</dd>
           </div>
-          <div className="rounded-md bg-surface/60 p-3">
-            <dt className="text-[10px] uppercase tracking-wider text-muted-foreground">{t('amount')}</dt>
-            <dd className="mt-1">{formatCurrency(booking.amount.totalAmount)}</dd>
-          </div>
-          <div className="rounded-md bg-surface/60 p-3">
-            <dt className="text-[10px] uppercase tracking-wider text-muted-foreground">
-              {t('paid')} / {t('balance')}
-            </dt>
-            <dd className="mt-1">
-              {formatCurrency(booking.amount.paidAmount)} / {formatCurrency(booking.amount.balanceAmount)}
-            </dd>
-          </div>
         </dl>
 
         {booking.rescheduleRequest && booking.rescheduleRequest.status !== 'none' ? (
           <p className="mt-4 rounded-md border border-gold/30 bg-gold/5 p-3 text-xs text-muted-foreground">
             Reschedule: {booking.rescheduleRequest.status} · {booking.rescheduleRequest.reason}
           </p>
-        ) : null}
-
-        {booking.payments && booking.payments.length > 0 ? (
-          <div className="mt-5">
-            <h2 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">{t('payments')}</h2>
-            <ul className="mt-2 space-y-2">
-              {booking.payments.map((payment) => (
-                <li key={payment._id} className="flex items-center justify-between gap-3 rounded-md border px-3 py-2 text-sm">
-                  <span>
-                    {formatCurrency(payment.amount)} · {payment.mode} · <span className="text-xs text-muted-foreground">{payment.status}</span>
-                  </span>
-                  <Button size="sm" variant="outline" onClick={() => void openReceipt(payment._id)}>
-                    <Download className="h-3.5 w-3.5" /> {t('downloadReceipt')}
-                  </Button>
-                </li>
-              ))}
-            </ul>
-          </div>
         ) : null}
 
         {canRequest ? (

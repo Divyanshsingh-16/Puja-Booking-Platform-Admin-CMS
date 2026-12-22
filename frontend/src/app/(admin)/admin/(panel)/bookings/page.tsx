@@ -12,8 +12,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Skeleton } from '@/components/ui/skeleton';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { api } from '@/lib/api';
-import { bookingStatusLabel, bookingStatusVariant, paymentStatusLabel } from '@/lib/booking-utils';
-import { formatCurrency, formatDate, localized } from '@/lib/utils';
+import { bookingStatusLabel, bookingStatusVariant } from '@/lib/booking-utils';
+import { formatDate, localized } from '@/lib/utils';
 import type { AdminBooking } from '@/types/api';
 
 export default function AdminBookingsPage() {
@@ -27,7 +27,6 @@ export default function AdminBookingsPage() {
   const [searchInput, setSearchInput] = useState('');
   const [search, setSearch] = useState('');
   const [status, setStatus] = useState('all');
-  const [paymentStatus, setPaymentStatus] = useState('all');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
@@ -38,7 +37,6 @@ export default function AdminBookingsPage() {
       const params = new URLSearchParams({ page: String(page), limit: '15' });
       if (search) params.set('search', search);
       if (status !== 'all') params.set('status', status);
-      if (paymentStatus !== 'all') params.set('paymentStatus', paymentStatus);
       const { data, meta } = await api.get<AdminBooking[]>(`/bookings/admin/all?${params.toString()}`);
       setItems(data);
       setTotal(meta?.total ?? data.length);
@@ -49,23 +47,21 @@ export default function AdminBookingsPage() {
     } finally {
       setLoading(false);
     }
-  }, [page, search, status, paymentStatus]);
+  }, [page, search, status]);
 
   useEffect(() => {
     void load();
   }, [load]);
 
   function exportCsv() {
-    const header = ['Booking ID', 'Devotee', 'Phone', 'Puja', 'Puja date', 'Amount', 'Status', 'Payment'];
+    const header = ['Booking ID', 'Devotee', 'Phone', 'Puja', 'Puja date', 'Status'];
     const rows = items.map((booking) => [
       booking.bookingId,
       booking.devotee?.name ?? '',
       booking.devotee?.phone ?? '',
       booking.puja?.name?.en ?? '',
       booking.pujaDate?.slice(0, 10) ?? '',
-      booking.amount?.totalAmount ?? 0,
       booking.status,
-      booking.paymentStatus,
     ]);
     const csv = [header, ...rows]
       .map((row) => row.map((value) => `"${String(value).replace(/"/g, '""')}"`).join(','))
@@ -126,25 +122,6 @@ export default function AdminBookingsPage() {
             ))}
           </SelectContent>
         </Select>
-        <Select
-          value={paymentStatus}
-          onValueChange={(value) => {
-            setPage(1);
-            setPaymentStatus(value);
-          }}
-        >
-          <SelectTrigger className="w-full sm:w-48">
-            <SelectValue placeholder="Payment" />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">{t('allPayments')}</SelectItem>
-            {['unpaid', 'advance_paid', 'paid', 'failed', 'refund_pending', 'refunded'].map((entry) => (
-              <SelectItem key={entry} value={entry}>
-                {paymentStatusLabel(entry)}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
       </div>
 
       <div className="mt-5 rounded-lg border bg-card">
@@ -171,9 +148,7 @@ export default function AdminBookingsPage() {
                 <TableHead>{t('devotee')}</TableHead>
                 <TableHead>{t('puja')}</TableHead>
                 <TableHead>{t('pujaDate')}</TableHead>
-                <TableHead>{t('amount')}</TableHead>
                 <TableHead>{t('status')}</TableHead>
-                <TableHead>{t('payment')}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -191,14 +166,8 @@ export default function AdminBookingsPage() {
                   </TableCell>
                   <TableCell className="max-w-[160px] truncate text-sm">{booking.puja?.name ? localized(booking.puja.name, locale) : '—'}</TableCell>
                   <TableCell className="text-xs">{booking.pujaDate ? formatDate(booking.pujaDate, locale, 'd MMM yyyy') : '—'}</TableCell>
-                  <TableCell className="text-sm">{formatCurrency(booking.amount?.totalAmount ?? 0)}</TableCell>
                   <TableCell>
-                    <Badge variant={bookingStatusVariant(booking.status)}>{bookingStatusLabel(booking.status, 'en')}</Badge>
-                  </TableCell>
-                  <TableCell>
-                    <Badge variant={booking.paymentStatus === 'paid' ? 'success' : booking.paymentStatus === 'unpaid' ? 'muted' : 'warning'}>
-                      {paymentStatusLabel(booking.paymentStatus)}
-                    </Badge>
+                    <Badge variant={bookingStatusVariant(booking.status)}>{bookingStatusLabel(booking.status, locale)}</Badge>
                   </TableCell>
                 </TableRow>
               ))}

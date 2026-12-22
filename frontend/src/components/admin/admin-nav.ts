@@ -4,7 +4,6 @@ import {
   CalendarDays,
   ClipboardList,
   Clock,
-  CreditCard,
   FileText,
   GalleryHorizontalEnd,
   Gauge,
@@ -16,12 +15,10 @@ import {
   MessageSquareQuote,
   Navigation,
   Receipt,
-  RotateCcw,
   ScrollText,
   Settings,
   ShieldCheck,
   Tags,
-  TicketPercent,
   UserCog,
   Users,
 } from 'lucide-react';
@@ -49,9 +46,6 @@ export const adminNav: AdminNavGroup[] = [
     items: [
       { href: '/admin/bookings', labelKey: 'nav.bookings', Icon: ClipboardList },
       { href: '/admin/customers', labelKey: 'nav.customers', Icon: Users },
-      { href: '/admin/payments', labelKey: 'nav.payments', Icon: CreditCard },
-      { href: '/admin/refunds', labelKey: 'nav.refunds', Icon: RotateCcw },
-      { href: '/admin/coupons', labelKey: 'nav.coupons', Icon: TicketPercent },
     ],
   },
   {

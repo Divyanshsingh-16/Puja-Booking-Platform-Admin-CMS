@@ -25,9 +25,6 @@ export const siteConfig = {
     instagram: '',
     youtube: '',
   },
-  booking: {
-    defaultAdvancePercentage: 30,
-  },
   adminPath: '/admin',
 } as const;
 

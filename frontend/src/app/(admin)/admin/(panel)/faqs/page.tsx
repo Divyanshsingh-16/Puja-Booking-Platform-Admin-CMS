@@ -9,7 +9,7 @@ const config: ResourceConfig = {
   fields: [
     { name: 'question', label: 'Question', type: 'bilingual', required: true },
     { name: 'answer', label: 'Answer', type: 'bilingual-textarea', required: true },
-    { name: 'category', label: 'Category key', type: 'text', helper: 'e.g. booking, puja, travel, payments' },
+    { name: 'category', label: 'Category key', type: 'text', helper: 'e.g. booking, puja, travel, temple' },
     { name: 'sortOrder', label: 'Sort order', type: 'number' },
     { name: 'isPublished', label: 'Published', type: 'boolean' },
   ],

@@ -17,7 +17,6 @@ const config: ResourceConfig = {
     { name: 'preparation', label: 'Preparation instructions', type: 'bilingual-textarea' },
     { name: 'durationMinutes', label: 'Duration (minutes)', type: 'number', required: true },
     { name: 'price', label: 'Price (₹)', type: 'number', required: true },
-    { name: 'advanceAmount', label: 'Advance amount (₹)', type: 'number', helper: '0 uses the global advance percentage.' },
     { name: 'priceOnRequest', label: 'Price on request', type: 'boolean' },
     { name: 'isFeatured', label: 'Featured', type: 'boolean' },
     { name: 'isPublished', label: 'Published', type: 'boolean' },

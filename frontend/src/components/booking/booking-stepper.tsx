@@ -3,7 +3,7 @@
 import { Check } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
-const STEPS = ['puja', 'date', 'details', 'review', 'payment'] as const;
+const STEPS = ['puja', 'date', 'details', 'review'] as const;
 
 export function BookingStepper({ current, labels }: { current: number; labels: Record<string, string> }) {
   return (

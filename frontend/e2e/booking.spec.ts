@@ -94,8 +94,6 @@ test.describe('booking journey', () => {
     await page.getByRole('button', { name: 'Next', exact: true }).click();
 
     await page.getByRole('checkbox').check();
-    await page.getByRole('button', { name: 'Next', exact: true }).click();
-
     await page.getByRole('button', { name: 'Submit booking' }).click();
     await expect(page.getByText('Booking request received')).toBeVisible({ timeout: 30_000 });
     const bookingIdText = await page.getByText(/^PJ-\d{4}-[A-Z0-9]{6}$/).first().textContent();

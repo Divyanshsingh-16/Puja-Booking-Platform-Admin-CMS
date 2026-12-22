@@ -43,4 +43,11 @@ test.describe('public website', () => {
     await page.goto('/en/this-page-does-not-exist');
     await expect(page.getByText(/Page not found/i)).toBeVisible();
   });
+
+  test('booking page has no online payment UI', async ({ page }) => {
+    await page.goto('/en/book-puja');
+    await expect(page.getByRole('heading', { level: 1 })).toContainText('Book a Puja');
+    await expect(page.getByText(/razorpay|pay now|checkout|net banking/i)).toHaveCount(0);
+    await expect(page.locator('ol[aria-label="Booking progress"] > li')).toHaveCount(4);
+  });
 });

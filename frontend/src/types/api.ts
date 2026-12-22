@@ -43,7 +43,6 @@ export interface Puja {
   preparation?: Bilingual;
   durationMinutes: number;
   price: number;
-  advanceAmount: number;
   priceOnRequest: boolean;
   featuredImage?: Media | null;
   gallery?: Media[];
@@ -100,7 +99,6 @@ export interface PublicSettings {
   };
   announcement: { enabled: boolean; text: Bilingual; link: string };
   booking: {
-    advancePercentage: number;
     allowGuestCheckout: boolean;
     cancellationPolicy: Bilingual;
     maxDevoteesPerBooking: number;
@@ -109,16 +107,6 @@ export interface PublicSettings {
   integrations: { email: boolean; whatsapp: boolean };
 }
 
-export interface BookingAmount {
-  pujaPrice: number;
-  couponDiscount: number;
-  totalAmount: number;
-  advanceAmount: number;
-  paidAmount: number;
-  balanceAmount: number;
-  paymentMode: 'advance' | 'full';
-  currency: string;
-}
 
 export interface Devotee {
   name: string;
@@ -138,13 +126,11 @@ export interface PublicBooking {
   id: string;
   bookingId: string;
   status: string;
-  paymentStatus: string;
   puja: Puja | { name: Bilingual; slug: string; price?: number; durationMinutes?: number } | null;
   pujaDate: string;
   slotStartTime: string;
   slotEndTime: string;
   devotee: Devotee;
-  amount: BookingAmount;
   rescheduleRequest?: {
     requestedDate: string | null;
     requestedTimeSlot: string | null;
@@ -153,15 +139,6 @@ export interface PublicBooking {
     status: 'none' | 'pending' | 'approved' | 'rejected';
   };
   createdAt: string;
-  payments?: {
-    _id: string;
-    amount: number;
-    mode: string;
-    status: string;
-    receipt: string;
-    paidAt: string | null;
-    createdAt: string;
-  }[];
 }
 
 export interface BlogPost {
@@ -242,8 +219,7 @@ export interface AdminBooking {
   _id: string;
   bookingId: string;
   status: string;
-  paymentStatus: string;
-  puja: { _id: string; name: Bilingual; slug: string; price?: number; advanceAmount?: number } | null;
+  puja: { _id: string; name: Bilingual; slug: string; price?: number } | null;
   customer?: { _id: string; name: string; phone: string; email: string; totalBookings?: number } | null;
   muhuratDate?: { _id: string; date: string; muhuratStart?: string; muhuratEnd?: string } | null;
   timeSlot?: { _id: string; startTime: string; endTime: string } | null;
@@ -251,7 +227,6 @@ export interface AdminBooking {
   slotStartTime: string;
   slotEndTime: string;
   devotee: Devotee;
-  amount: BookingAmount;
   adminNotes?: string;
   rescheduleRequest?: {
     requestedDate: string | null;
@@ -269,16 +244,6 @@ export interface AdminBooking {
     actorLabel: string;
     createdAt: string;
   }[];
-  payments?: {
-    _id: string;
-    amount: number;
-    mode: string;
-    status: string;
-    receipt: string;
-    provider?: string;
-    reference?: string;
-    createdAt: string;
-  }[];
   createdAt: string;
 }
 
@@ -290,15 +255,13 @@ export interface DashboardReport {
     confirmedBookings: number;
     completedBookings: number;
     cancelledBookings: number;
-    totalRevenue: number;
-    pendingPayments: number;
     upcomingPujaDates: number;
   };
   recentBookings: AdminBooking[];
   recentCustomers: { _id: string; name: string; phone: string; email: string; createdAt: string }[];
   recentActivities: { _id: string; action: string; resource: string; actorEmail: string; createdAt: string }[];
   charts: {
-    monthly: { _id: string; bookings: number; revenue: number }[];
+    monthly: { _id: string; bookings: number }[];
     pujaDistribution: { name?: Bilingual; count: number }[];
     statusDistribution: { _id: string; count: number }[];
   };

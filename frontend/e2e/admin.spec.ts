@@ -38,4 +38,20 @@ test.describe('admin area', () => {
     await page.getByRole('menuitem', { name: 'English' }).click();
     await expect(page.getByRole('heading', { name: 'Administrator sign in' })).toBeVisible();
   });
+
+  test('admin navigation has no payment modules', async ({ page }) => {
+    test.skip(
+      !process.env.E2E_ADMIN_EMAIL || !process.env.E2E_ADMIN_PASSWORD,
+      'Set E2E_ADMIN_EMAIL and E2E_ADMIN_PASSWORD to verify the signed-in admin navigation',
+    );
+    await page.goto('/admin/login');
+    await page.getByLabel('Email').fill(process.env.E2E_ADMIN_EMAIL as string);
+    await page.locator('#admin-password').fill(process.env.E2E_ADMIN_PASSWORD as string);
+    await page.getByRole('button', { name: /Sign in to admin/i }).click();
+    await page.waitForURL('**/admin', { timeout: 60_000 });
+    const sidebar = page.locator('aside').first();
+    await expect(sidebar.getByText('Payments', { exact: true })).toHaveCount(0);
+    await expect(sidebar.getByText('Refunds', { exact: true })).toHaveCount(0);
+    await expect(sidebar.getByText('Coupons', { exact: true })).toHaveCount(0);
+  });
 });

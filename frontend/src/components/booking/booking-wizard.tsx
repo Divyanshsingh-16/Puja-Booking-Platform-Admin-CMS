@@ -12,12 +12,11 @@ import {
   ArrowRight,
   CheckCircle2,
   Clock,
-  CreditCard,
   Flame,
   Loader2,
   MessageCircle,
+  Phone,
   Search,
-  ShieldCheck,
   TriangleAlert,
 } from 'lucide-react';
 import { Link } from '@/i18n/navigation';
@@ -36,12 +35,6 @@ import { MonthCalendar } from '@/components/public/month-calendar';
 import { api } from '@/lib/api';
 import { cn, formatCurrency, formatDate, localized } from '@/lib/utils';
 import type { CalendarDay, CalendarSlot, PublicBooking, PublicSettings, Puja } from '@/types/api';
-
-interface CouponPreview {
-  code: string;
-  discount: number;
-  totalAfterDiscount: number;
-}
 
 export function BookingWizard({ locale }: { locale: string }) {
   const t = useTranslations('booking');
@@ -69,12 +62,7 @@ export function BookingWizard({ locale }: { locale: string }) {
   const [day, setDay] = useState<CalendarDay | null>(null);
   const [slot, setSlot] = useState<CalendarSlot | null>(null);
 
-  const [couponCode, setCouponCode] = useState('');
-  const [coupon, setCoupon] = useState<CouponPreview | null>(null);
-  const [couponError, setCouponError] = useState('');
   const [terms, setTerms] = useState(false);
-  const [paymentMode, setPaymentMode] = useState<'advance' | 'full'>('advance');
-
   const [booking, setBooking] = useState<PublicBooking | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState('');
@@ -96,6 +84,8 @@ export function BookingWizard({ locale }: { locale: string }) {
   });
 
   const pujaId = puja?._id;
+  const whatsapp = settings?.business.whatsapp ?? '';
+  const phone = settings?.business.phone ?? '';
 
   /* Load pujas + public settings */
   useEffect(() => {
@@ -172,23 +162,7 @@ export function BookingWizard({ locale }: { locale: string }) {
     setPuja(next);
     setDay(null);
     setSlot(null);
-    setCoupon(null);
-    setCouponCode('');
-    setCouponError('');
   };
-
-  const pricing = useMemo(() => {
-    const price = puja?.price ?? 0;
-    const discount = coupon?.discount ?? 0;
-    const total = Math.max(0, price - discount);
-    const advance = puja
-      ? puja.advanceAmount > 0
-        ? Math.min(puja.advanceAmount, total)
-        : Math.ceil((total * (settings?.booking.advancePercentage ?? 30)) / 100)
-      : 0;
-    const payable = paymentMode === 'full' ? total : advance;
-    return { price, discount, total, advance, payable, balance: Math.max(0, total - payable) };
-  }, [puja, coupon, settings, paymentMode]);
 
   const filteredPujas = useMemo(() => {
     const term = pujaSearch.trim().toLowerCase();
@@ -198,21 +172,27 @@ export function BookingWizard({ locale }: { locale: string }) {
     );
   }, [pujas, pujaSearch]);
 
-  const applyCoupon = useCallback(async () => {
-    if (!puja || !couponCode.trim()) return;
-    setCouponError('');
+  const submitBooking = useCallback(async () => {
+    if (!puja || !day || !slot) return;
+    setSubmitting(true);
+    setSubmitError('');
     try {
-      const { data } = await api.post<CouponPreview>('/coupons/validate', {
-        code: couponCode.trim(),
-        amount: puja.price,
+      const values = form.getValues();
+      const { data } = await api.post<PublicBooking>('/bookings', {
+        pujaId: puja._id,
+        muhuratDateId: day.id,
+        timeSlotId: slot.id,
+        devotee: { ...values, locale },
+        termsAccepted: true,
       });
-      setCoupon(data);
-      toast.success(t('couponApplied'));
+      setBooking(data);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     } catch (error) {
-      setCoupon(null);
-      setCouponError(error instanceof Error ? error.message : tc('error'));
+      setSubmitError(error instanceof Error ? error.message : tc('error'));
+    } finally {
+      setSubmitting(false);
     }
-  }, [puja, couponCode, t, tc]);
+  }, [puja, day, slot, form, locale, tc]);
 
   const goNext = async () => {
     if (step === 0 && !puja) {
@@ -231,35 +211,16 @@ export function BookingWizard({ locale }: { locale: string }) {
       const valid = await form.trigger();
       if (!valid) return;
     }
-    if (step === 3 && !terms) {
-      toast.error(t('validation.terms'));
+    if (step === 3) {
+      if (!terms) {
+        toast.error(t('validation.terms'));
+        return;
+      }
+      await submitBooking();
       return;
     }
-    setStep((current) => Math.min(4, current + 1));
+    setStep((current) => Math.min(3, current + 1));
   };
-
-  const submitBooking = useCallback(async () => {
-    if (!puja || !day || !slot) return;
-    setSubmitting(true);
-    setSubmitError('');
-    try {
-      const values = form.getValues();
-      const { data } = await api.post<PublicBooking>('/bookings', {
-        pujaId: puja._id,
-        muhuratDateId: day.id,
-        timeSlotId: slot.id,
-        devotee: { ...values, locale },
-        paymentMode,
-        ...(coupon ? { couponCode: coupon.code } : {}),
-        termsAccepted: true,
-      });
-      setBooking(data);
-    } catch (error) {
-      setSubmitError(error instanceof Error ? error.message : tc('error'));
-    } finally {
-      setSubmitting(false);
-    }
-  }, [puja, day, slot, form, locale, paymentMode, coupon, tc]);
 
   if (loading) {
     return (
@@ -286,19 +247,74 @@ export function BookingWizard({ locale }: { locale: string }) {
     );
   }
 
-  const summary = (
-    <BookingSummary
-      puja={puja}
-      day={day}
-      slot={slot}
-      price={pricing.price}
-      discount={pricing.discount}
-      total={pricing.total}
-      advance={pricing.advance}
-      balance={pricing.balance}
-      locale={locale}
-    />
-  );
+  if (booking) {
+    return (
+      <div className="container-page max-w-3xl py-10 lg:py-14">
+        <section className="rounded-lg border border-gold/35 bg-card p-5 sm:p-7">
+          <div className="text-center">
+            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full border border-gold/50 bg-gold/10 text-gold">
+              <CheckCircle2 className="h-7 w-7" />
+            </div>
+            <h2 className="mt-4 font-serif text-2xl font-semibold">{t('confirmationTitle')}</h2>
+            <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-muted-foreground">
+              {t.raw('confirmationBody').replace('{bookingId}', booking.bookingId)}
+            </p>
+            <Badge variant="gold" className="mt-3 font-mono text-sm">
+              {booking.bookingId}
+            </Badge>
+          </div>
+
+          <Separator className="my-6" />
+
+          <div className="grid gap-3 text-sm sm:grid-cols-2">
+            <p className="rounded-md bg-surface/60 p-3">
+              <span className="block text-[10px] uppercase tracking-wider text-muted-foreground">{t('steps.date')}</span>
+              {formatDate(booking.pujaDate.slice(0, 10), locale, 'd MMM yyyy')} · {booking.slotStartTime} – {booking.slotEndTime}
+            </p>
+            <p className="rounded-md bg-surface/60 p-3">
+              <span className="block text-[10px] uppercase tracking-wider text-muted-foreground">{t('steps.details')}</span>
+              {booking.devotee.name} · {booking.devotee.phone}
+            </p>
+          </div>
+
+          <div className="mt-4 rounded-md border border-gold/30 bg-tint p-4">
+            <p className="text-xs leading-5 text-muted-foreground">{t('contactToDiscuss')}</p>
+            <div className="mt-2 flex flex-wrap gap-2">
+              {whatsapp ? (
+                <Button asChild size="sm" variant="outline">
+                  <a
+                    href={`https://wa.me/${whatsapp.replace(/[^0-9]/g, '')}?text=${encodeURIComponent(`Booking ${booking.bookingId}`)}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    <MessageCircle className="h-3.5 w-3.5" /> {tc('whatsapp')}
+                  </a>
+                </Button>
+              ) : null}
+              {phone ? (
+                <Button asChild size="sm" variant="outline">
+                  <a href={`tel:${phone.replace(/[^+0-9]/g, '')}`}>
+                    <Phone className="h-3.5 w-3.5" /> {tc('callNow')}
+                  </a>
+                </Button>
+              ) : null}
+            </div>
+          </div>
+
+          <p className="mt-4 text-center text-[11px] leading-5 text-muted-foreground">{t('confirmationNote')}</p>
+
+          <div className="mt-5 flex flex-wrap justify-center gap-2">
+            <Button asChild>
+              <Link href={`/track-booking?bookingId=${booking.bookingId}`}>{t('trackBooking')}</Link>
+            </Button>
+            <Button asChild variant="ghost">
+              <Link href="/">{tc('back')}</Link>
+            </Button>
+          </div>
+        </section>
+      </div>
+    );
+  }
 
   return (
     <div className="container-page py-8 lg:py-12">
@@ -310,402 +326,285 @@ export function BookingWizard({ locale }: { locale: string }) {
             date: t('steps.date'),
             details: t('steps.details'),
             review: t('steps.review'),
-            payment: t('steps.payment'),
           }}
         />
       </div>
 
-      {step < 4 ? (
-        <div className="grid gap-8 lg:grid-cols-[1fr_340px]">
-          <div className="min-w-0">
-            {step === 0 ? (
-              <section>
-                <div className="flex flex-wrap items-center justify-between gap-3">
-                  <h2 className="font-serif text-2xl font-semibold">{t('selectPuja')}</h2>
-                  <div className="relative w-full max-w-xs">
-                    <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-                    <Input
-                      value={pujaSearch}
-                      onChange={(event) => setPujaSearch(event.target.value)}
-                      placeholder={tp('searchPlaceholder')}
-                      className="pl-9"
-                      aria-label={tc('search')}
-                    />
-                  </div>
+      <div className="grid gap-8 lg:grid-cols-[1fr_340px]">
+        <div className="min-w-0">
+          {step === 0 ? (
+            <section>
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <h2 className="font-serif text-2xl font-semibold">{t('selectPuja')}</h2>
+                <div className="relative w-full max-w-xs">
+                  <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+                  <Input
+                    value={pujaSearch}
+                    onChange={(event) => setPujaSearch(event.target.value)}
+                    placeholder={tp('searchPlaceholder')}
+                    className="pl-9"
+                    aria-label={tc('search')}
+                  />
                 </div>
-                {filteredPujas.length === 0 ? (
-                  <div className="mt-6 rounded-lg border border-dashed border-gold/35 p-10 text-center">
-                    <Flame className="mx-auto h-8 w-8 text-gold/70" />
-                    <p className="mt-3 text-sm text-muted-foreground">{tp('noPujas')}</p>
-                  </div>
-                ) : (
-                  <div className="mt-6 grid gap-4 sm:grid-cols-2">
-                    {filteredPujas.map((item) => {
-                      const selected = item._id === pujaId;
-                      return (
-                        <button
-                          key={item._id}
-                          type="button"
-                          onClick={() => selectPuja(item)}
-                          aria-pressed={selected}
-                          className={cn(
-                            'group flex flex-col overflow-hidden rounded-lg border bg-card text-left transition hover:border-gold/60 hover:shadow-md',
-                            selected && 'border-primary ring-2 ring-primary/30',
-                          )}
-                        >
-                          <div className="relative aspect-[16/8] w-full overflow-hidden bg-surface">
-                            {item.featuredImage?.url ? (
-                              <Image
-                                src={item.featuredImage.url}
-                                alt={localized(item.featuredImage.alt, locale) || localized(item.name, locale)}
-                                fill
-                                sizes="(max-width: 640px) 100vw, 40vw"
-                                className="object-cover transition duration-500 group-hover:scale-105"
-                              />
-                            ) : (
-                              <div className="flex h-full items-center justify-center mandala-bg bg-gradient-to-br from-surface to-secondary/60">
-                                <Flame className="h-8 w-8 text-gold/70" />
-                              </div>
-                            )}
-                            {selected ? (
-                              <span className="absolute right-2 top-2 rounded-full bg-primary p-1 text-primary-foreground">
-                                <CheckCircle2 className="h-4 w-4" />
-                              </span>
-                            ) : null}
-                          </div>
-                          <div className="p-4">
-                            <h3 className="font-serif text-lg font-semibold">{localized(item.name, locale)}</h3>
-                            <p className="mt-1 line-clamp-2 text-xs leading-5 text-muted-foreground">
-                              {localized(item.shortDescription, locale)}
-                            </p>
-                            <div className="mt-2 flex items-center justify-between text-xs">
-                              <span className="inline-flex items-center gap-1.5 text-muted-foreground">
-                                <Clock className="h-3 w-3 text-gold" />
-                                {tc.raw('duration').replace('{count}', String(item.durationMinutes))}
-                              </span>
-                              <span className="font-medium text-primary">
-                                {item.priceOnRequest || item.price === 0 ? tc('priceOnRequest') : formatCurrency(item.price)}
-                              </span>
-                            </div>
-                          </div>
-                        </button>
-                      );
-                    })}
-                  </div>
-                )}
-              </section>
-            ) : null}
-
-            {step === 1 ? (
-              <section>
-                <h2 className="mb-4 font-serif text-2xl font-semibold">{t('selectDate')}</h2>
-                <MonthCalendar
-                  year={year}
-                  month={month}
-                  days={days}
-                  selectedId={day?.id}
-                  onSelect={(selectedDay) => {
-                    setDay(selectedDay);
-                    setSlot(null);
-                  }}
-                  onMonthChange={(nextYear, nextMonth) => {
-                    setYear(nextYear);
-                    setMonth(nextMonth);
-                  }}
-                  locale={locale}
-                  loading={calendarLoading}
-                />
-                {calendarError ? (
-                  <p className="mt-3 text-sm text-destructive">{calendarError}</p>
-                ) : null}
-
-                {day ? (
-                  <div className="mt-5 rounded-lg border border-gold/35 bg-card p-5">
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <div>
-                        <p className="eyebrow">{td('selected')}</p>
-                        <h3 className="mt-1 font-serif text-xl font-semibold">
-                          {formatDate(day.date, locale, 'EEEE, d MMMM yyyy')}
-                        </h3>
-                      </div>
-                      <Badge variant={day.bookable ? 'success' : 'warning'}>
-                        {td(
-                          day.displayStatus === 'fully_booked'
-                            ? 'fullyBooked'
-                            : day.displayStatus === 'special'
-                              ? 'special'
-                              : day.displayStatus === 'available'
-                                ? 'available'
-                                : 'unavailable',
+              </div>
+              {filteredPujas.length === 0 ? (
+                <div className="mt-6 rounded-lg border border-dashed border-gold/35 p-10 text-center">
+                  <Flame className="mx-auto h-8 w-8 text-gold/70" />
+                  <p className="mt-3 text-sm text-muted-foreground">{tp('noPujas')}</p>
+                </div>
+              ) : (
+                <div className="mt-6 grid gap-4 sm:grid-cols-2">
+                  {filteredPujas.map((item) => {
+                    const selected = item._id === pujaId;
+                    return (
+                      <button
+                        key={item._id}
+                        type="button"
+                        onClick={() => selectPuja(item)}
+                        aria-pressed={selected}
+                        className={cn(
+                          'group flex flex-col overflow-hidden rounded-lg border bg-card text-left transition hover:border-gold/60 hover:shadow-md',
+                          selected && 'border-primary ring-2 ring-primary/30',
                         )}
-                      </Badge>
-                    </div>
-
-                    <div className="mt-3 flex flex-wrap gap-x-5 gap-y-1.5 text-xs text-muted-foreground">
-                      {localized(day.tithi, locale) ? <span>{td('tithi')}: {localized(day.tithi, locale)}</span> : null}
-                      {localized(day.nakshatra, locale) ? <span>{td('nakshatra')}: {localized(day.nakshatra, locale)}</span> : null}
-                      {day.muhuratStart && day.muhuratEnd ? (
-                        <span>
-                          {td('muhurat')}: {day.muhuratStart} – {day.muhuratEnd}
-                        </span>
-                      ) : null}
-                    </div>
-
-                    <div className="mt-5">
-                      <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">{t('chooseSlot')}</p>
-                      {day.slots.length === 0 ? (
-                        <p className="mt-2 rounded-md border border-dashed p-4 text-sm text-muted-foreground">{t('noSlots')}</p>
-                      ) : (
-                        <div className="mt-2 grid gap-2 sm:grid-cols-2">
-                          {day.slots.map((item) => {
-                            const selected = slot?.id === item.id;
-                            const full = item.remaining <= 0;
-                            return (
-                              <button
-                                key={item.id}
-                                type="button"
-                                disabled={full}
-                                onClick={() => setSlot(item)}
-                                aria-pressed={selected}
-                                className={cn(
-                                  'flex items-center justify-between rounded-md border px-3 py-2.5 text-sm transition',
-                                  selected && 'border-primary bg-tint ring-1 ring-primary',
-                                  !selected && !full && 'hover:border-gold',
-                                  full && 'cursor-not-allowed opacity-50',
-                                )}
-                              >
-                                <span className="inline-flex items-center gap-2">
-                                  <Clock className="h-3.5 w-3.5 text-gold" /> {item.startTime} – {item.endTime}
-                                </span>
-                                <span className="text-[11px] text-muted-foreground">
-                                  {td.raw('remaining').replace('{count}', String(item.remaining))}
-                                </span>
-                              </button>
-                            );
-                          })}
+                      >
+                        <div className="relative aspect-[16/8] w-full overflow-hidden bg-surface">
+                          {item.featuredImage?.url ? (
+                            <Image
+                              src={item.featuredImage.url}
+                              alt={localized(item.featuredImage.alt, locale) || localized(item.name, locale)}
+                              fill
+                              sizes="(max-width: 640px) 100vw, 40vw"
+                              className="object-cover transition duration-500 group-hover:scale-105"
+                            />
+                          ) : (
+                            <div className="flex h-full items-center justify-center mandala-bg bg-gradient-to-br from-surface to-secondary/60">
+                              <Flame className="h-8 w-8 text-gold/70" />
+                            </div>
+                          )}
+                          {selected ? (
+                            <span className="absolute right-2 top-2 rounded-full bg-primary p-1 text-primary-foreground">
+                              <CheckCircle2 className="h-4 w-4" />
+                            </span>
+                          ) : null}
                         </div>
-                      )}
+                        <div className="p-4">
+                          <h3 className="font-serif text-lg font-semibold">{localized(item.name, locale)}</h3>
+                          <p className="mt-1 line-clamp-2 text-xs leading-5 text-muted-foreground">
+                            {localized(item.shortDescription, locale)}
+                          </p>
+                          <div className="mt-2 flex items-center justify-between text-xs">
+                            <span className="inline-flex items-center gap-1.5 text-muted-foreground">
+                              <Clock className="h-3 w-3 text-gold" />
+                              {tc.raw('duration').replace('{count}', String(item.durationMinutes))}
+                            </span>
+                            <span className="font-medium text-primary">
+                              {item.priceOnRequest || item.price === 0 ? tc('priceOnRequest') : formatCurrency(item.price)}
+                            </span>
+                          </div>
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+            </section>
+          ) : null}
+
+          {step === 1 ? (
+            <section>
+              <h2 className="mb-4 font-serif text-2xl font-semibold">{t('selectDate')}</h2>
+              <MonthCalendar
+                year={year}
+                month={month}
+                days={days}
+                selectedId={day?.id}
+                onSelect={(selectedDay) => {
+                  setDay(selectedDay);
+                  setSlot(null);
+                }}
+                onMonthChange={(nextYear, nextMonth) => {
+                  setYear(nextYear);
+                  setMonth(nextMonth);
+                }}
+                locale={locale}
+                loading={calendarLoading}
+              />
+              {calendarError ? <p className="mt-3 text-sm text-destructive">{calendarError}</p> : null}
+
+              {day ? (
+                <div className="mt-5 rounded-lg border border-gold/35 bg-card p-5">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                      <p className="eyebrow">{td('selected')}</p>
+                      <h3 className="mt-1 font-serif text-xl font-semibold">
+                        {formatDate(day.date, locale, 'EEEE, d MMMM yyyy')}
+                      </h3>
                     </div>
-                    {localized(day.instructions, locale) ? (
-                      <p className="mt-4 rounded-md border border-gold/30 bg-gold/5 p-3 text-xs leading-5 text-muted-foreground">
-                        {localized(day.instructions, locale)}
-                      </p>
+                    <Badge variant={day.bookable ? 'success' : 'warning'}>
+                      {td(
+                        day.displayStatus === 'fully_booked'
+                          ? 'fullyBooked'
+                          : day.displayStatus === 'special'
+                            ? 'special'
+                            : day.displayStatus === 'available'
+                              ? 'available'
+                              : 'unavailable',
+                      )}
+                    </Badge>
+                  </div>
+
+                  <div className="mt-3 flex flex-wrap gap-x-5 gap-y-1.5 text-xs text-muted-foreground">
+                    {localized(day.tithi, locale) ? <span>{td('tithi')}: {localized(day.tithi, locale)}</span> : null}
+                    {localized(day.nakshatra, locale) ? <span>{td('nakshatra')}: {localized(day.nakshatra, locale)}</span> : null}
+                    {day.muhuratStart && day.muhuratEnd ? (
+                      <span>
+                        {td('muhurat')}: {day.muhuratStart} – {day.muhuratEnd}
+                      </span>
                     ) : null}
                   </div>
-                ) : null}
-              </section>
-            ) : null}
 
-            {step === 2 ? (
-              <section>
-                <h2 className="mb-4 font-serif text-2xl font-semibold">{t('devoteeDetails')}</h2>
-                <DevoteeForm form={form} maxDevotees={settings?.booking.maxDevoteesPerBooking ?? 20} />
-              </section>
-            ) : null}
-
-            {step === 3 ? (
-              <section>
-                <h2 className="mb-4 font-serif text-2xl font-semibold">{t('review')}</h2>
-                <div className="grid gap-4 sm:grid-cols-2">
-                  <div className="rounded-lg border bg-card p-4">
-                    <p className="text-[10px] uppercase tracking-wider text-muted-foreground">{t('pujaPrice')}</p>
-                    <p className="mt-1 font-serif text-lg font-semibold">{puja ? localized(puja.name, locale) : '—'}</p>
-                    {day ? <p className="mt-1 text-xs text-muted-foreground">{formatDate(day.date, locale, 'd MMM yyyy')}</p> : null}
-                    {slot ? <p className="text-xs text-muted-foreground">{slot.startTime} – {slot.endTime}</p> : null}
+                  <div className="mt-5">
+                    <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">{t('chooseSlot')}</p>
+                    {day.slots.length === 0 ? (
+                      <p className="mt-2 rounded-md border border-dashed p-4 text-sm text-muted-foreground">{t('noSlots')}</p>
+                    ) : (
+                      <div className="mt-2 grid gap-2 sm:grid-cols-2">
+                        {day.slots.map((item) => {
+                          const selected = slot?.id === item.id;
+                          const full = item.remaining <= 0;
+                          return (
+                            <button
+                              key={item.id}
+                              type="button"
+                              disabled={full}
+                              onClick={() => setSlot(item)}
+                              aria-pressed={selected}
+                              className={cn(
+                                'flex items-center justify-between rounded-md border px-3 py-2.5 text-sm transition',
+                                selected && 'border-primary bg-tint ring-1 ring-primary',
+                                !selected && !full && 'hover:border-gold',
+                                full && 'cursor-not-allowed opacity-50',
+                              )}
+                            >
+                              <span className="inline-flex items-center gap-2">
+                                <Clock className="h-3.5 w-3.5 text-gold" /> {item.startTime} – {item.endTime}
+                              </span>
+                              <span className="text-[11px] text-muted-foreground">
+                                {td.raw('remaining').replace('{count}', String(item.remaining))}
+                              </span>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    )}
                   </div>
-                  <div className="rounded-lg border bg-card p-4">
-                    <p className="text-[10px] uppercase tracking-wider text-muted-foreground">{t('devoteeDetails')}</p>
-                    <p className="mt-1 font-medium">{form.getValues('name')}</p>
-                    <p className="text-xs text-muted-foreground" dir="ltr">{form.getValues('phone')}</p>
-                    <p className="break-all text-xs text-muted-foreground">{form.getValues('email')}</p>
-                    <p className="text-xs text-muted-foreground">
-                      {form.getValues('numberOfDevotees')} · {form.getValues('gotra') || '—'}
-                    </p>
-                  </div>
-                </div>
-
-                <div className="mt-5 rounded-lg border bg-card p-4">
-                  <Label htmlFor="coupon">{t('coupon')}</Label>
-                  <div className="mt-2 flex gap-2">
-                    <Input
-                      id="coupon"
-                      value={couponCode}
-                      onChange={(event) => setCouponCode(event.target.value.toUpperCase())}
-                      placeholder="PUJA10"
-                      className="uppercase"
-                    />
-                    <Button type="button" variant="outline" onClick={() => void applyCoupon()} disabled={!couponCode.trim()}>
-                      {t('applyCoupon')}
-                    </Button>
-                  </div>
-                  {coupon ? (
-                    <p className="mt-2 text-xs text-emerald-700 dark:text-emerald-400">
-                      {t('couponApplied')}: {coupon.code} · −{formatCurrency(coupon.discount)}
+                  {localized(day.instructions, locale) ? (
+                    <p className="mt-4 rounded-md border border-gold/30 bg-gold/5 p-3 text-xs leading-5 text-muted-foreground">
+                      {localized(day.instructions, locale)}
                     </p>
                   ) : null}
-                  {couponError ? <p className="mt-2 text-xs text-destructive">{couponError}</p> : null}
                 </div>
+              ) : null}
+            </section>
+          ) : null}
 
-                <Separator className="my-5" />
-                <div className="flex items-start gap-3">
-                  <Checkbox id="terms" checked={terms} onCheckedChange={(value) => setTerms(value === true)} />
-                  <div>
-                    <Label htmlFor="terms" className="cursor-pointer font-normal leading-6">
-                      {t('terms')}
-                    </Label>
-                    <Link href="/cancellation-policy" className="mt-1 block text-xs text-primary underline underline-offset-2">
-                      {t('termsLink')}
-                    </Link>
-                  </div>
+          {step === 2 ? (
+            <section>
+              <h2 className="mb-4 font-serif text-2xl font-semibold">{t('devoteeDetails')}</h2>
+              <DevoteeForm form={form} maxDevotees={settings?.booking.maxDevoteesPerBooking ?? 20} />
+            </section>
+          ) : null}
+
+          {step === 3 ? (
+            <section>
+              <h2 className="mb-4 font-serif text-2xl font-semibold">{t('review')}</h2>
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div className="rounded-lg border bg-card p-4">
+                  <p className="text-[10px] uppercase tracking-wider text-muted-foreground">{t('steps.puja')}</p>
+                  <p className="mt-1 font-serif text-lg font-semibold">{puja ? localized(puja.name, locale) : '—'}</p>
+                  {day ? <p className="mt-1 text-xs text-muted-foreground">{formatDate(day.date, locale, 'd MMM yyyy')}</p> : null}
+                  {slot ? <p className="text-xs text-muted-foreground">{slot.startTime} – {slot.endTime}</p> : null}
                 </div>
-              </section>
-            ) : null}
-
-            <div className="mt-8 flex items-center justify-between gap-3">
-              <Button
-                type="button"
-                variant="ghost"
-                onClick={() => setStep((current) => Math.max(0, current - 1))}
-                disabled={step === 0}
-              >
-                <ArrowLeft className="h-4 w-4" /> {tc('back')}
-              </Button>
-              <Button type="button" onClick={() => void goNext()}>
-                {tc('next')} <ArrowRight className="h-4 w-4" />
-              </Button>
-            </div>
-          </div>
-
-          <aside className="lg:sticky lg:top-24 lg:h-fit">{summary}</aside>
-        </div>
-      ) : (
-        <div className="mx-auto max-w-3xl">
-          {!booking ? (
-            <section className="rounded-lg border border-gold/35 bg-card p-5 sm:p-7">
-              <h2 className="font-serif text-2xl font-semibold">{t('paymentTitle')}</h2>
-              <p className="mt-1 text-sm text-muted-foreground">{t('subtitle')}</p>
-
-              <div className="mt-5 grid gap-3 sm:grid-cols-2">
-                {(['advance', 'full'] as const).map((mode) => (
-                  <button
-                    key={mode}
-                    type="button"
-                    onClick={() => setPaymentMode(mode)}
-                    aria-pressed={paymentMode === mode}
-                    className={cn(
-                      'rounded-md border p-4 text-left transition',
-                      paymentMode === mode ? 'border-primary ring-1 ring-primary' : 'hover:border-gold',
-                    )}
-                  >
-                    <p className="flex items-center gap-2 text-sm font-medium">
-                      <CreditCard className="h-4 w-4 text-gold" />
-                      {mode === 'advance' ? t('payAdvance') : t('payFull')}
-                    </p>
-                    <p className="mt-1 font-serif text-xl font-semibold text-primary">
-                      {formatCurrency(mode === 'advance' ? pricing.advance : pricing.total)}
-                    </p>
-                  </button>
-                ))}
+                <div className="rounded-lg border bg-card p-4">
+                  <p className="text-[10px] uppercase tracking-wider text-muted-foreground">{t('devoteeDetails')}</p>
+                  <p className="mt-1 font-medium">{form.getValues('name')}</p>
+                  <p className="text-xs text-muted-foreground" dir="ltr">{form.getValues('phone')}</p>
+                  <p className="break-all text-xs text-muted-foreground">{form.getValues('email')}</p>
+                  <p className="text-xs text-muted-foreground">
+                    {form.getValues('numberOfDevotees')} · {form.getValues('gotra') || '—'}
+                  </p>
+                </div>
               </div>
 
-              <dl className="mt-5 space-y-1.5 rounded-md bg-surface/60 p-4 text-sm">
-                <div className="flex justify-between">
-                  <dt className="text-muted-foreground">{t('pujaPrice')}</dt>
-                  <dd>{formatCurrency(pricing.price)}</dd>
+              <div className="mt-5 rounded-lg border border-gold/30 bg-tint p-4">
+                <p className="text-xs leading-5 text-muted-foreground">{t('contactToDiscuss')}</p>
+                <div className="mt-2 flex flex-wrap gap-2">
+                  {whatsapp ? (
+                    <Button asChild size="sm" variant="outline">
+                      <a href={`https://wa.me/${whatsapp.replace(/[^0-9]/g, '')}`} target="_blank" rel="noopener noreferrer">
+                        <MessageCircle className="h-3.5 w-3.5" /> {tc('whatsapp')}
+                      </a>
+                    </Button>
+                  ) : null}
+                  {phone ? (
+                    <Button asChild size="sm" variant="outline">
+                      <a href={`tel:${phone.replace(/[^+0-9]/g, '')}`}>
+                        <Phone className="h-3.5 w-3.5" /> {tc('callNow')}
+                      </a>
+                    </Button>
+                  ) : null}
                 </div>
-                {pricing.discount > 0 ? (
-                  <div className="flex justify-between text-emerald-700 dark:text-emerald-400">
-                    <dt>{t('discount')}</dt>
-                    <dd>− {formatCurrency(pricing.discount)}</dd>
-                  </div>
-                ) : null}
-                <div className="flex justify-between font-medium">
-                  <dt>{t('total')}</dt>
-                  <dd>{formatCurrency(pricing.total)}</dd>
-                </div>
-                <div className="flex justify-between text-muted-foreground">
-                  <dt>{t('balance')}</dt>
-                  <dd>{formatCurrency(pricing.balance)}</dd>
-                </div>
-              </dl>
+              </div>
 
-              <p className="mt-4 flex items-start gap-2 rounded-md border border-gold/30 bg-gold/5 p-3 text-xs leading-5 text-muted-foreground">
-                <ShieldCheck className="mt-0.5 h-3.5 w-3.5 shrink-0 text-gold" />
-                {t('paymentsDisabled')}
-              </p>
+              <Separator className="my-5" />
+              <div className="flex items-start gap-3">
+                <Checkbox id="terms" checked={terms} onCheckedChange={(value) => setTerms(value === true)} />
+                <div>
+                  <Label htmlFor="terms" className="cursor-pointer font-normal leading-6">
+                    {t('terms')}
+                  </Label>
+                  <Link href="/cancellation-policy" className="mt-1 block text-xs text-primary underline underline-offset-2">
+                    {t('termsLink')}
+                  </Link>
+                </div>
+              </div>
 
               {submitError ? (
                 <p role="alert" className="mt-4 flex items-start gap-2 rounded-md border border-destructive/30 bg-destructive/5 p-3 text-xs text-destructive">
                   <TriangleAlert className="mt-0.5 h-3.5 w-3.5 shrink-0" /> {submitError}
                 </p>
               ) : null}
-
-              <Button className="mt-5 w-full" size="lg" onClick={() => void submitBooking()} disabled={submitting}>
-                {submitting ? <Loader2 className="h-4 w-4 animate-spin" /> : <CheckCircle2 className="h-4 w-4" />}
-                {submitting ? t('submitting') : t('submit')}
-              </Button>
-              <Button
-                variant="ghost"
-                className="mt-2 w-full"
-                onClick={() => setStep(3)}
-                disabled={submitting}
-              >
-                <ArrowLeft className="h-4 w-4" /> {tc('back')}
-              </Button>
             </section>
-          ) : (
-            <section className="rounded-lg border border-gold/35 bg-card p-5 sm:p-7">
-              <div className="text-center">
-                <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full border border-gold/50 bg-gold/10 text-gold">
-                  <CheckCircle2 className="h-7 w-7" />
-                </div>
-                <h2 className="mt-4 font-serif text-2xl font-semibold">{t('confirmationTitle')}</h2>
-                <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-muted-foreground">
-                  {t.raw('confirmationBody').replace('{bookingId}', booking.bookingId)}
-                </p>
-                <Badge variant="gold" className="mt-3 font-mono text-sm">
-                  {booking.bookingId}
-                </Badge>
-              </div>
+          ) : null}
 
-              <Separator className="my-6" />
-
-              <div className="grid gap-3 text-sm sm:grid-cols-2">
-                <p className="rounded-md bg-surface/60 p-3">
-                  <span className="block text-[10px] uppercase tracking-wider text-muted-foreground">{t('steps.date')}</span>
-                  {formatDate(booking.pujaDate.slice(0, 10), locale, 'd MMM yyyy')} · {booking.slotStartTime} – {booking.slotEndTime}
-                </p>
-                <p className="rounded-md bg-surface/60 p-3">
-                  <span className="block text-[10px] uppercase tracking-wider text-muted-foreground">{t('total')}</span>
-                  {formatCurrency(booking.amount.totalAmount)} · {t('advance')} {formatCurrency(booking.amount.advanceAmount)}
-                </p>
-              </div>
-
-              <p className="mt-4 text-center text-[11px] leading-5 text-muted-foreground">{t('confirmationNote')}</p>
-
-              <div className="mt-5 flex flex-wrap justify-center gap-2">
-                <Button asChild>
-                  <Link href={`/track-booking?bookingId=${booking.bookingId}`}>{t('trackBooking')}</Link>
-                </Button>
-                {settings?.business.whatsapp ? (
-                  <Button asChild variant="outline">
-                    <a
-                      href={`https://wa.me/${settings.business.whatsapp.replace(/[^0-9]/g, '')}?text=${encodeURIComponent(`Booking ${booking.bookingId}`)}`}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    >
-                      <MessageCircle className="h-4 w-4" /> {tc('whatsapp')}
-                    </a>
-                  </Button>
-                ) : null}
-                <Button asChild variant="ghost">
-                  <Link href="/">{tc('back')}</Link>
-                </Button>
-              </div>
-            </section>
-          )}
+          <div className="mt-8 flex items-center justify-between gap-3">
+            <Button
+              type="button"
+              variant="ghost"
+              onClick={() => setStep((current) => Math.max(0, current - 1))}
+              disabled={step === 0 || submitting}
+            >
+              <ArrowLeft className="h-4 w-4" /> {tc('back')}
+            </Button>
+            <Button type="button" onClick={() => void goNext()} disabled={submitting}>
+              {submitting ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
+              {step === 3 ? (submitting ? t('submitting') : t('submit')) : tc('next')}
+              {step < 3 ? <ArrowRight className="h-4 w-4" /> : <CheckCircle2 className="h-4 w-4" />}
+            </Button>
+          </div>
         </div>
-      )}
+
+        <aside className="lg:sticky lg:top-24 lg:h-fit">
+          <BookingSummary
+            puja={puja}
+            day={day}
+            slot={slot}
+            devotees={form.watch('numberOfDevotees')}
+            locale={locale}
+            whatsapp={whatsapp}
+          />
+        </aside>
+      </div>
     </div>
   );
 }

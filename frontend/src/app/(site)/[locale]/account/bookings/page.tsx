@@ -10,7 +10,7 @@ import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { api } from '@/lib/api';
 import { bookingStatusLabel, bookingStatusVariant } from '@/lib/booking-utils';
-import { cn, formatCurrency, formatDate, localized } from '@/lib/utils';
+import { cn, formatDate, localized } from '@/lib/utils';
 import type { PublicBooking } from '@/types/api';
 
 export default function AccountBookingsPage() {
@@ -92,14 +92,9 @@ export default function AccountBookingsPage() {
                 </div>
                 <div className="flex flex-col items-end gap-1.5">
                   <Badge variant={bookingStatusVariant(booking.status)}>{bookingStatusLabel(booking.status, locale)}</Badge>
-                  <span className="text-sm font-medium">{formatCurrency(booking.amount.totalAmount)}</span>
                 </div>
               </div>
-              <div className="mt-3 flex items-center justify-between border-t pt-3 text-xs text-muted-foreground">
-                <span>
-                  {t('paid')}: {formatCurrency(booking.amount.paidAmount)} · {t('balance')}:{' '}
-                  {formatCurrency(booking.amount.balanceAmount)}
-                </span>
+              <div className="mt-3 flex items-center justify-end border-t pt-3 text-xs text-muted-foreground">
                 <Button asChild size="sm" variant="outline">
                   <Link href={`/account/bookings/${booking.id}`}>{t('viewBooking')}</Link>
                 </Button>

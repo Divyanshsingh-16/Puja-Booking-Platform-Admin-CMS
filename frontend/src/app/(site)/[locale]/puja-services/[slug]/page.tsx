@@ -60,11 +60,10 @@ export default async function PujaDetailPage({ params }: Props) {
   if (!puja) notFound();
 
   const category = typeof puja.category === 'object' ? puja.category : null;
-  const [t, tc, tp, tb, settings, related] = await Promise.all([
+  const [t, tc, tp, settings, related] = await Promise.all([
     getTranslations('pujas'),
     getTranslations('common'),
     getTranslations('meta'),
-    getTranslations('booking'),
     serverApi<PublicSettings>('/settings/public'),
     category
       ? serverApiList<Puja>(`/pujas?category=${category.slug}&limit=3`)
@@ -230,11 +229,6 @@ export default async function PujaDetailPage({ params }: Props) {
             <p className="mt-2 font-serif text-3xl font-semibold text-primary">
               {puja.priceOnRequest || puja.price === 0 ? tc('priceOnRequest') : formatCurrency(puja.price)}
             </p>
-            {puja.advanceAmount > 0 ? (
-              <p className="mt-1 text-xs text-muted-foreground">
-                {tb('advance')}: {formatCurrency(puja.advanceAmount)}
-              </p>
-            ) : null}
             <div className="mt-5 space-y-2.5 text-xs text-muted-foreground">
               <p className="flex items-center gap-2">
                 <Clock className="h-3.5 w-3.5 text-gold" /> {tc.raw('duration').replace('{count}', String(puja.durationMinutes))}

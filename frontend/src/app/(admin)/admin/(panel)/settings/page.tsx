@@ -39,7 +39,6 @@ interface AnnouncementSettings {
 }
 
 interface BookingSettings {
-  advancePercentage: number;
   allowGuestCheckout: boolean;
   requireAdminApproval: boolean;
   maxDevoteesPerBooking: number;
@@ -104,7 +103,6 @@ export default function AdminSettingsPage() {
   const [business, setBusiness] = useState<BusinessSettings>(DEFAULT_BUSINESS);
   const [announcement, setAnnouncement] = useState<AnnouncementSettings>({ enabled: false, text: EMPTY, link: '' });
   const [booking, setBooking] = useState<BookingSettings>({
-    advancePercentage: 30,
     allowGuestCheckout: true,
     requireAdminApproval: true,
     maxDevoteesPerBooking: 20,
@@ -239,10 +237,6 @@ export default function AdminSettingsPage() {
       <section className="mt-5 rounded-lg border bg-card p-5">
         <h2 className="font-serif text-xl font-semibold">{t('bookingRules')}</h2>
         <div className="mt-4 grid gap-4 sm:grid-cols-2">
-          <div>
-            <Label>{tr('Advance percentage')}</Label>
-            <Input type="number" min={0} max={100} value={booking.advancePercentage} onChange={(event) => setBooking({ ...booking, advancePercentage: Number(event.target.value) })} />
-          </div>
           <div>
             <Label>{tr('Max devotees per booking')}</Label>
             <Input type="number" min={1} max={50} value={booking.maxDevoteesPerBooking} onChange={(event) => setBooking({ ...booking, maxDevoteesPerBooking: Number(event.target.value) })} />

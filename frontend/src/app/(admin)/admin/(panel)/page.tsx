@@ -8,8 +8,6 @@ import {
   CartesianGrid,
   Cell,
   Legend,
-  Line,
-  LineChart,
   Pie,
   PieChart,
   ResponsiveContainer,
@@ -21,12 +19,10 @@ import {
   CalendarCheck,
   CalendarDays,
   ClipboardList,
-  IndianRupee,
   Loader2,
   RefreshCw,
   TrendingUp,
   Users,
-  Wallet,
 } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { Badge } from '@/components/ui/badge';
@@ -35,7 +31,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { StatCard } from '@/components/admin/stat-card';
 import { api } from '@/lib/api';
 import { bookingStatusVariant, bookingStatusLabel } from '@/lib/booking-utils';
-import { formatCurrency, formatDate, localized } from '@/lib/utils';
+import { formatDate, localized } from '@/lib/utils';
 import type { DashboardReport } from '@/types/api';
 
 const PIE_COLORS = [
@@ -102,7 +98,6 @@ export default function AdminDashboardPage() {
   const monthly = charts.monthly.map((item) => ({
     month: item._id.slice(5),
     bookings: item.bookings,
-    revenue: item.revenue,
   }));
   const statusData = charts.statusDistribution.map((item) => ({
     name: bookingStatusLabel(item._id, locale),
@@ -128,8 +123,6 @@ export default function AdminDashboardPage() {
         <StatCard label={t('confirmed')} value={summary.confirmedBookings} icon={CalendarDays} tone="success" />
         <StatCard label={t('completed')} value={summary.completedBookings} icon={TrendingUp} tone="success" />
         <StatCard label={t('cancelledRejected')} value={summary.cancelledBookings} icon={Users} />
-        <StatCard label={t('totalRevenue')} value={formatCurrency(summary.totalRevenue)} icon={IndianRupee} tone="gold" />
-        <StatCard label={t('pendingPayments')} value={summary.pendingPayments} icon={Wallet} tone="warning" />
       </div>
 
       {summary.upcomingPujaDates === 0 ? (
@@ -153,25 +146,6 @@ export default function AdminDashboardPage() {
                   <Tooltip contentStyle={{ background: 'hsl(var(--card))', border: '1px solid hsl(var(--border))', borderRadius: 8, fontSize: 12 }} />
                   <Bar dataKey="bookings" fill="hsl(var(--gold))" radius={[4, 4, 0, 0]} />
                 </BarChart>
-              </ResponsiveContainer>
-            </div>
-          )}
-        </div>
-
-        <div className="rounded-lg border bg-card p-4 sm:p-5">
-          <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">{t('monthlyRevenue')}</p>
-          {monthly.length === 0 ? (
-            <p className="py-16 text-center text-sm text-muted-foreground">{t('noRevenue')}</p>
-          ) : (
-            <div className="mt-4 h-64">
-              <ResponsiveContainer width="100%" height="100%">
-                <LineChart data={monthly}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
-                  <XAxis dataKey="month" fontSize={11} stroke="hsl(var(--muted-foreground))" />
-                  <YAxis fontSize={11} stroke="hsl(var(--muted-foreground))" />
-                  <Tooltip contentStyle={{ background: 'hsl(var(--card))', border: '1px solid hsl(var(--border))', borderRadius: 8, fontSize: 12 }} />
-                  <Line type="monotone" dataKey="revenue" stroke="hsl(var(--chart-1))" strokeWidth={2} dot={{ r: 3 }} />
-                </LineChart>
               </ResponsiveContainer>
             </div>
           )}

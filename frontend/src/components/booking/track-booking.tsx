@@ -3,13 +3,13 @@
 import { useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
-import { CalendarDays, Clock, Search, Ticket } from 'lucide-react';
+import { CalendarDays, Clock, Search } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { api } from '@/lib/api';
-import { formatCurrency, formatDate } from '@/lib/utils';
+import { formatDate } from '@/lib/utils';
 import type { PublicBooking } from '@/types/api';
 
 export function TrackBooking({ locale }: { locale: string }) {
@@ -88,7 +88,6 @@ export function TrackBooking({ locale }: { locale: string }) {
             </div>
             <div className="flex gap-2">
               <Badge variant="gold">{booking.status.replace(/_/g, ' ')}</Badge>
-              <Badge variant="secondary">{booking.paymentStatus.replace(/_/g, ' ')}</Badge>
             </div>
           </div>
 
@@ -105,23 +104,10 @@ export function TrackBooking({ locale }: { locale: string }) {
               </dt>
               <dd className="mt-1">{booking.slotStartTime} – {booking.slotEndTime}</dd>
             </div>
-            <div className="rounded-md bg-surface/60 p-3">
-              <dt className="flex items-center gap-1.5 text-[10px] uppercase tracking-wider text-muted-foreground">
-                <Ticket className="h-3 w-3 text-gold" /> Total
-              </dt>
-              <dd className="mt-1">{formatCurrency(booking.amount.totalAmount)}</dd>
-            </div>
-            <div className="rounded-md bg-surface/60 p-3">
-              <dt className="text-[10px] uppercase tracking-wider text-muted-foreground">Paid / Balance</dt>
-              <dd className="mt-1">
-                {formatCurrency(booking.amount.paidAmount)} / {formatCurrency(booking.amount.balanceAmount)}
-              </dd>
-            </div>
           </dl>
           <p className="mt-4 text-[11px] leading-5 text-muted-foreground">
-            Statuses <code className="rounded bg-muted px-1">pending_payment</code> or{' '}
-            <code className="rounded bg-muted px-1">pending_verification</code> are not confirmations. A booking is only
-            confirmed after review and the required payment.
+            <code className="rounded bg-muted px-1">pending_verification</code> is not a confirmation. A booking is only
+            confirmed after review, and our team will contact you to discuss further arrangements.
           </p>
         </div>
       ) : null}

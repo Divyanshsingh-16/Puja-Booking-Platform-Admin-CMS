@@ -11,7 +11,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { useAuth } from '@/lib/auth-context';
 import { api } from '@/lib/api';
 import { bookingStatusLabel, bookingStatusVariant } from '@/lib/booking-utils';
-import { formatCurrency, formatDate, localized } from '@/lib/utils';
+import { formatDate, localized } from '@/lib/utils';
 import type { PublicBooking } from '@/types/api';
 
 export default function AccountOverviewPage() {
@@ -99,7 +99,6 @@ export default function AccountOverviewPage() {
                 </p>
               </div>
               <div className="flex items-center gap-3">
-                <span className="text-sm font-medium">{formatCurrency(booking.amount.totalAmount)}</span>
                 <Badge variant={bookingStatusVariant(booking.status)}>{bookingStatusLabel(booking.status, locale)}</Badge>
               </div>
             </Link>

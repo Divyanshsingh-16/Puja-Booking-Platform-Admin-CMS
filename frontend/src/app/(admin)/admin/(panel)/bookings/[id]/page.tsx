@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { BOOKING_STATUSES } from '@pandit/shared';
 import { useLocale, useTranslations } from 'next-intl';
-import { ArrowLeft, Check, Download, Loader2, RefreshCcw, Save, X } from 'lucide-react';
+import { ArrowLeft, Check, Loader2, RefreshCcw, Save, X } from 'lucide-react';
 import { toast } from 'sonner';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -15,9 +15,8 @@ import { Separator } from '@/components/ui/separator';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Textarea } from '@/components/ui/textarea';
 import { api } from '@/lib/api';
-import { bookingStatusLabel, bookingStatusVariant, paymentStatusLabel } from '@/lib/booking-utils';
-import { openReceipt } from '@/lib/receipt';
-import { formatCurrency, formatDate, localized } from '@/lib/utils';
+import { bookingStatusLabel, bookingStatusVariant } from '@/lib/booking-utils';
+import { formatDate, localized } from '@/lib/utils';
 import { useAdminI18n } from '@/lib/admin-i18n';
 import type { AdminBooking, CalendarDay } from '@/types/api';
 
@@ -187,7 +186,6 @@ export default function AdminBookingDetailPage() {
         </div>
         <div className="flex items-center gap-2">
           <Badge variant={bookingStatusVariant(booking.status)}>{bookingStatusLabel(booking.status, locale)}</Badge>
-          <Badge variant="secondary">{paymentStatusLabel(booking.paymentStatus)}</Badge>
         </div>
       </div>
 
@@ -259,62 +257,6 @@ export default function AdminBookingDetailPage() {
                 </div>
               ) : null}
             </dl>
-          </section>
-
-          <section className="rounded-lg border bg-card p-5">
-            <h2 className="font-serif text-lg font-semibold">{t('amounts')}</h2>
-            <dl className="mt-3 space-y-1.5 text-sm">
-              <div className="flex justify-between">
-                <dt className="text-muted-foreground">{tr('Puja price')}</dt>
-                <dd>{formatCurrency(booking.amount.pujaPrice)}</dd>
-              </div>
-              <div className="flex justify-between">
-                <dt className="text-muted-foreground">{tr('Coupon discount')}</dt>
-                <dd>− {formatCurrency(booking.amount.couponDiscount)}</dd>
-              </div>
-              <div className="flex justify-between font-medium">
-                <dt>{tr('Total')}</dt>
-                <dd>{formatCurrency(booking.amount.totalAmount)}</dd>
-              </div>
-              <div className="flex justify-between">
-                <dt className="text-muted-foreground">{tr('Advance required')}</dt>
-                <dd>{formatCurrency(booking.amount.advanceAmount)}</dd>
-              </div>
-              <div className="flex justify-between">
-                <dt className="text-muted-foreground">{tr('Paid')}</dt>
-                <dd>{formatCurrency(booking.amount.paidAmount)}</dd>
-              </div>
-              <div className="flex justify-between">
-                <dt className="text-muted-foreground">{tr('Balance')}</dt>
-                <dd>{formatCurrency(booking.amount.balanceAmount)}</dd>
-              </div>
-            </dl>
-          </section>
-
-          <section className="rounded-lg border bg-card p-5">
-            <h2 className="font-serif text-lg font-semibold">{t('payments')}</h2>
-            {!booking.payments || booking.payments.length === 0 ? (
-              <p className="mt-2 text-sm text-muted-foreground">{t('noPayments')}</p>
-            ) : (
-              <ul className="mt-3 divide-y text-sm">
-                {booking.payments.map((payment) => (
-                  <li key={payment._id} className="flex flex-wrap items-center justify-between gap-2 py-2">
-                    <div>
-                      <p className="font-medium">
-                        {formatCurrency(payment.amount)} · {payment.mode}
-                      </p>
-                      <p className="text-[10px] text-muted-foreground">
-                        {payment.status} · {payment.receipt}
-                        {payment.reference ? ` · ${payment.reference}` : ''}
-                      </p>
-                    </div>
-                    <Button variant="outline" size="sm" onClick={() => void openReceipt(payment._id)}>
-                      <Download className="h-3.5 w-3.5" /> {tr('Receipt')}
-                    </Button>
-                  </li>
-                ))}
-              </ul>
-            )}
           </section>
 
           {booking.rescheduleRequest && booking.rescheduleRequest.status !== 'none' ? (
