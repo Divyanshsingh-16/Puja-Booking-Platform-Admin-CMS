@@ -127,10 +127,22 @@
       "eyebrow": "How it works",
       "title": "Booking a puja in four steps",
       "steps": {
-        "choose": { "title": "Choose your puja", "body": "Read the details, duration and requirements for each ceremony." },
-        "date": { "title": "Select a Muhurat", "body": "Pick from published dates and available time slots." },
-        "details": { "title": "Share your details", "body": "Tell us about the devotees, gotra and any special requirements." },
-        "confirm": { "title": "Pay and receive confirmation", "body": "Pay an advance or in full. Your booking is confirmed after review." }
+        "choose": {
+          "title": "Choose your puja",
+          "body": "Read the details, duration and requirements for each ceremony."
+        },
+        "date": {
+          "title": "Select a Muhurat",
+          "body": "Pick from published dates and available time slots."
+        },
+        "details": {
+          "title": "Share your details",
+          "body": "Tell us about the devotees, gotra and any special requirements."
+        },
+        "confirm": {
+          "title": "Pay and receive confirmation",
+          "body": "Pay an advance or in full. Your booking is confirmed after review."
+        }
       }
     },
     "upcoming": {
@@ -229,7 +241,7 @@
       "date": "Date",
       "details": "Details",
       "review": "Review",
-      "payment": "Payment"
+      "payment": "Confirm"
     },
     "selectPuja": "Select a puja",
     "selectDate": "Select date & time",
@@ -245,7 +257,6 @@
     "total": "Total",
     "advance": "Advance",
     "balance": "Balance",
-    "payNow": "Pay now",
     "payAdvance": "Pay advance",
     "payFull": "Pay in full",
     "coupon": "Coupon code",
@@ -258,10 +269,8 @@
     "confirmationTitle": "Booking request received",
     "confirmationBody": "Your booking ID is {bookingId}. We will review it and contact you. It is not confirmed yet.",
     "confirmationNote": "Keep your booking ID and phone number safe to track the booking.",
-    "paymentsDisabled": "Online payment is not enabled yet. Submit the booking and our team will contact you for payment.",
-    "paymentTitle": "Complete your payment",
-    "paymentError": "Payment could not be completed. No amount was captured. You can try again.",
-    "paymentSuccess": "Payment received. Your booking is awaiting final confirmation.",
+    "paymentsDisabled": "Online payment is not available. Submit the booking and our team will contact you for payment.",
+    "paymentTitle": "Confirm your booking",
     "trackBooking": "Track booking",
     "priceOnRequestNote": "Pricing for this puja is provided on request. Submit your booking and our team will contact you.",
     "fields": {
@@ -357,7 +366,7 @@
     "history": "History & significance",
     "location": "Location",
     "howToReach": "How to reach",
-    "nearby": "Nearby transport",
+    "nearby": "Nashik Road railway station, the Trimbakeshwar bus stand, and taxi services from Nashik city.",
     "stay": "Where to stay",
     "dressCode": "Dress code & etiquette",
     "placeholder": "This section will be completed with verified information from the temple authorities and Pandit Ji.",
@@ -368,7 +377,6 @@
     "air": "The nearest major airport is Mumbai. Nashik also has a regional airport - confirm current flight schedules before booking.",
     "rail": "Nashik Road is the nearest major railway station. From there, take a bus or taxi towards Trimbakeshwar.",
     "road": "Regular Maharashtra State Road Transport Corporation buses and private taxis connect Nashik with Trimbakeshwar.",
-    "nearby": "Nashik Road railway station, the Trimbakeshwar bus stand, and taxi services from Nashik city.",
     "stayBody": "Dharamshalas, guesthouses and hotels operate in Trimbakeshwar and Nashik. This website does not guarantee or affiliate with any accommodation unless explicitly stated.",
     "etiquetteBody": "Shoes are removed before entering temples. Please follow the temple's posted rules, avoid photography where restricted, and dress modestly.",
     "verifyNote": "Temple procedures, timings and travel details can change. Please confirm with the temple authorities before your visit."
@@ -402,7 +410,6 @@
     "message": "Message",
     "submit": "Send message",
     "sent": "Your message has been sent. We will get back to you soon.",
-    "phone": "Phone",
     "whatsapp": "WhatsApp",
     "emailLabel": "Email",
     "address": "Address",

@@ -28,7 +28,7 @@ export default function AdminPaymentsPage() {
         { key: 'amount', label: 'Amount', render: (item) => formatCurrency(Number(item.amount ?? 0)) },
         { key: 'mode', label: 'Mode' },
         { key: 'status', label: 'Status' },
-        { key: 'razorpayPaymentId', label: 'Gateway payment' },
+        { key: 'reference', label: 'Reference' },
         { key: 'createdAt', label: 'Created' },
         {
           key: 'receipt',

@@ -304,7 +304,8 @@ export default function AdminBookingDetailPage() {
                         {formatCurrency(payment.amount)} · {payment.mode}
                       </p>
                       <p className="text-[10px] text-muted-foreground">
-                        {payment.status} · {payment.receipt} · {payment.razorpayPaymentId ?? 'no gateway id'}
+                        {payment.status} · {payment.receipt}
+                        {payment.reference ? ` · ${payment.reference}` : ''}
                       </p>
                     </div>
                     <Button variant="outline" size="sm" onClick={() => void openReceipt(payment._id)}>

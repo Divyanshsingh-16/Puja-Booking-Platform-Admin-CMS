@@ -106,7 +106,7 @@ export interface PublicSettings {
     maxDevoteesPerBooking: number;
   };
   analytics: { googleAnalyticsId: string; searchConsoleVerification: string };
-  integrations: { payments: boolean; email: boolean; whatsapp: boolean };
+  integrations: { email: boolean; whatsapp: boolean };
 }
 
 export interface BookingAmount {
@@ -275,8 +275,8 @@ export interface AdminBooking {
     mode: string;
     status: string;
     receipt: string;
-    razorpayOrderId?: string | null;
-    razorpayPaymentId?: string | null;
+    provider?: string;
+    reference?: string;
     createdAt: string;
   }[];
   createdAt: string;

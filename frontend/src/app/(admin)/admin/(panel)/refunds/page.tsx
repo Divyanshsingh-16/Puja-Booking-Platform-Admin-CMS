@@ -18,10 +18,10 @@ interface RefundRow {
   reason: string;
   status: string;
   createdAt: string;
-  razorpayRefundId?: string | null;
+  externalReference?: string | null;
   failureReason?: string;
   booking?: { bookingId?: string; devotee?: { name?: string } } | null;
-  payment?: { amount?: number; razorpayPaymentId?: string } | null;
+  payment?: { amount?: number; receipt?: string } | null;
 }
 
 const STATUS_VARIANT: Record<string, 'warning' | 'success' | 'destructive' | 'muted' | 'gold'> = {
@@ -60,13 +60,12 @@ export default function AdminRefundsPage() {
     void load();
   }, [load]);
 
-  async function act(id: string, action: 'approve' | 'process' | 'reject', reason?: string) {
+  async function act(id: string, action: 'approve' | 'reject', reason?: string) {
     setBusyId(id);
     try {
       if (action === 'approve') await api.post(`/payments/refunds/admin/${id}/approve`);
-      if (action === 'process') await api.post(`/payments/refunds/admin/${id}/process`);
       if (action === 'reject') await api.post(`/payments/refunds/admin/${id}/reject`, { reason });
-      toast.success(`Refund ${action === 'process' ? 'submitted to gateway' : action + 'd'}`);
+      toast.success(`Refund ${action}d`);
       setRejectingId('');
       setRejectReason('');
       await load();
@@ -161,12 +160,10 @@ export default function AdminRefundsPage() {
                           </>
                         ) : null}
                         {refund.status === 'approved' ? (
-                          <Button size="sm" disabled={busyId === refund._id} onClick={() => void act(refund._id, 'process')}>
-                            {busyId === refund._id ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : null} Process refund
-                          </Button>
+                          <span className="text-[10px] text-muted-foreground">Approved · settle offline</span>
                         ) : null}
                         {refund.status === 'processed' ? (
-                          <span className="font-mono text-[10px] text-muted-foreground">{refund.razorpayRefundId ?? 'done'}</span>
+                          <span className="font-mono text-[10px] text-muted-foreground">{refund.externalReference || 'done'}</span>
                         ) : null}
                       </div>
                     )}

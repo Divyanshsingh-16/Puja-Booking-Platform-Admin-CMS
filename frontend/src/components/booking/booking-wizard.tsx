@@ -15,7 +15,6 @@ import {
   CreditCard,
   Flame,
   Loader2,
-  Lock,
   MessageCircle,
   Search,
   ShieldCheck,
@@ -35,11 +34,8 @@ import { BookingSummary } from './booking-summary';
 import { DevoteeForm, useDevoteeSchema, type DevoteeFormValues } from './devotee-form';
 import { MonthCalendar } from '@/components/public/month-calendar';
 import { api } from '@/lib/api';
-import { openRazorpayCheckout, loadRazorpay } from '@/lib/razorpay';
 import { cn, formatCurrency, formatDate, localized } from '@/lib/utils';
 import type { CalendarDay, CalendarSlot, PublicBooking, PublicSettings, Puja } from '@/types/api';
-
-type PaymentStatus = 'none' | 'processing' | 'paid' | 'cancelled' | 'failed';
 
 interface CouponPreview {
   code: string;
@@ -82,7 +78,6 @@ export function BookingWizard({ locale }: { locale: string }) {
   const [booking, setBooking] = useState<PublicBooking | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState('');
-  const [paymentStatus, setPaymentStatus] = useState<PaymentStatus>('none');
 
   const form = useForm<DevoteeFormValues>({
     resolver: zodResolver(schema),
@@ -243,61 +238,6 @@ export function BookingWizard({ locale }: { locale: string }) {
     setStep((current) => Math.min(4, current + 1));
   };
 
-  const openPayment = useCallback(
-    async (target: PublicBooking) => {
-      setPaymentStatus('processing');
-      setSubmitError('');
-      try {
-        const { data: order } = await api.post<{
-          orderId: string;
-          amount: number;
-          currency: string;
-          keyId: string;
-        }>('/payments/create-order', { bookingId: target.id, mode: paymentMode, phone: form.getValues('phone') });
-
-        const loaded = await loadRazorpay();
-        if (!loaded) throw new Error('Payment SDK could not be loaded');
-
-        const values = form.getValues();
-        const checkout = openRazorpayCheckout({
-          key: order.keyId,
-          amount: order.amount,
-          currency: order.currency,
-          name: 'Pandit Ji Puja Services',
-          description: `Booking ${target.bookingId}`,
-          order_id: order.orderId,
-          prefill: { name: values.name, email: values.email, contact: values.phone },
-          notes: { bookingId: target.bookingId },
-          theme: { color: '#E66A12' },
-          modal: {
-            ondismiss: () => setPaymentStatus((current) => (current === 'paid' ? current : 'cancelled')),
-          },
-          handler: (response) => {
-            void (async () => {
-              try {
-                await api.post('/payments/verify', {
-                  razorpayOrderId: response.razorpay_order_id,
-                  razorpayPaymentId: response.razorpay_payment_id,
-                  razorpaySignature: response.razorpay_signature,
-                });
-                setPaymentStatus('paid');
-                toast.success(t('paymentSuccess'));
-              } catch (error) {
-                setPaymentStatus('failed');
-                setSubmitError(error instanceof Error ? error.message : t('paymentError'));
-              }
-            })();
-          },
-        });
-        if (!checkout) throw new Error('Payment SDK could not be loaded');
-      } catch (error) {
-        setPaymentStatus('failed');
-        setSubmitError(error instanceof Error ? error.message : t('paymentError'));
-      }
-    },
-    [form, paymentMode, t],
-  );
-
   const submitBooking = useCallback(async () => {
     if (!puja || !day || !slot) return;
     setSubmitting(true);
@@ -314,22 +254,12 @@ export function BookingWizard({ locale }: { locale: string }) {
         termsAccepted: true,
       });
       setBooking(data);
-      const needsPayment =
-        Boolean(settings?.integrations.payments) &&
-        data.amount.totalAmount > 0 &&
-        !puja.priceOnRequest &&
-        data.amount.advanceAmount > 0;
-      if (needsPayment) {
-        await openPayment(data);
-      } else {
-        setPaymentStatus('none');
-      }
     } catch (error) {
       setSubmitError(error instanceof Error ? error.message : tc('error'));
     } finally {
       setSubmitting(false);
     }
-  }, [puja, day, slot, form, locale, paymentMode, coupon, settings, openPayment, tc]);
+  }, [puja, day, slot, form, locale, paymentMode, coupon, tc]);
 
   if (loading) {
     return (
@@ -699,17 +629,10 @@ export function BookingWizard({ locale }: { locale: string }) {
                 </div>
               </dl>
 
-              {settings?.integrations.payments ? (
-                <p className="mt-4 flex items-start gap-2 rounded-md border border-gold/30 bg-gold/5 p-3 text-xs leading-5 text-muted-foreground">
-                  <Lock className="mt-0.5 h-3.5 w-3.5 shrink-0 text-gold" />
-                  UPI, cards and net banking are processed securely by Razorpay. Card details are never stored by us.
-                </p>
-              ) : (
-                <p className="mt-4 flex items-start gap-2 rounded-md border border-gold/30 bg-gold/5 p-3 text-xs leading-5 text-muted-foreground">
-                  <ShieldCheck className="mt-0.5 h-3.5 w-3.5 shrink-0 text-gold" />
-                  {t('paymentsDisabled')}
-                </p>
-              )}
+              <p className="mt-4 flex items-start gap-2 rounded-md border border-gold/30 bg-gold/5 p-3 text-xs leading-5 text-muted-foreground">
+                <ShieldCheck className="mt-0.5 h-3.5 w-3.5 shrink-0 text-gold" />
+                {t('paymentsDisabled')}
+              </p>
 
               {submitError ? (
                 <p role="alert" className="mt-4 flex items-start gap-2 rounded-md border border-destructive/30 bg-destructive/5 p-3 text-xs text-destructive">
@@ -757,25 +680,6 @@ export function BookingWizard({ locale }: { locale: string }) {
                   {formatCurrency(booking.amount.totalAmount)} · {t('advance')} {formatCurrency(booking.amount.advanceAmount)}
                 </p>
               </div>
-
-              {paymentStatus === 'processing' ? (
-                <p className="mt-4 flex items-center gap-2 rounded-md border border-gold/30 bg-gold/5 p-3 text-xs text-muted-foreground">
-                  <Loader2 className="h-3.5 w-3.5 animate-spin text-gold" /> {t('paymentTitle')}
-                </p>
-              ) : null}
-              {paymentStatus === 'paid' ? (
-                <p className="mt-4 rounded-md border border-emerald-500/30 bg-emerald-500/5 p-3 text-xs text-emerald-700 dark:text-emerald-400">
-                  {t('paymentSuccess')}
-                </p>
-              ) : null}
-              {paymentStatus === 'cancelled' || paymentStatus === 'failed' ? (
-                <div className="mt-4 rounded-md border border-amber-500/30 bg-amber-500/5 p-3">
-                  <p className="text-xs text-amber-800 dark:text-amber-300">{t('paymentError')}</p>
-                  <Button size="sm" className="mt-2" onClick={() => void openPayment(booking)}>
-                    <CreditCard className="h-3.5 w-3.5" /> {t('payNow')}
-                  </Button>
-                </div>
-              ) : null}
 
               <p className="mt-4 text-center text-[11px] leading-5 text-muted-foreground">{t('confirmationNote')}</p>
 
