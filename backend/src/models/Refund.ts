@@ -1,6 +1,7 @@
 import { Schema, model } from 'mongoose';
 import { baseSchemaOptions } from './common';
 
+/** Refund request/decision record. Money movement happens outside this platform. */
 const refundSchema = new Schema(
   {
     payment: { type: Schema.Types.ObjectId, ref: 'Payment', required: true, index: true },
@@ -13,7 +14,8 @@ const refundSchema = new Schema(
       default: 'requested',
       index: true,
     },
-    razorpayRefundId: { type: String, default: null },
+    /** External reference entered by staff after an off-platform refund. */
+    externalReference: { type: String, default: '' },
     processedBy: { type: Schema.Types.ObjectId, ref: 'User', default: null },
     processedAt: { type: Date, default: null },
     failureReason: { type: String, default: '' },

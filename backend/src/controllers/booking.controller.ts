@@ -144,7 +144,7 @@ export const adminGetBooking = asyncHandler(async (req: Request, res: Response) 
   if (!booking) throw ApiError.notFound('Booking not found');
   const [history, payments] = await Promise.all([
     BookingHistory.find({ booking: booking._id }).sort({ createdAt: -1 }).lean(),
-    Payment.find({ booking: booking._id }).select('-razorpaySignature').sort({ createdAt: -1 }).lean(),
+    Payment.find({ booking: booking._id }).sort({ createdAt: -1 }).lean(),
   ]);
   sendSuccess(res, { ...booking, history, payments });
 });

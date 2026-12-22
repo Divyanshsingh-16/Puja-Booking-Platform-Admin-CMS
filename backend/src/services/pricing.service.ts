@@ -85,8 +85,3 @@ export function checkCoupon(coupon: CouponLike, now = new Date()): CouponCheck {
   }
   return { valid: true };
 }
-
-/** Converts rupees (the platform's storage unit) to the paise Razorpay expects. */
-export function rupeesToPaise(amount: number): number {
-  return Math.round(amount * 100);
-}

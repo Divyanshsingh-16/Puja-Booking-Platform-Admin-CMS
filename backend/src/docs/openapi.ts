@@ -356,30 +356,6 @@ export const openApiSpec = {
         responses: { '200': { description: 'Updated' }, '400': { description: 'Invalid transition or missing payment' } },
       },
     },
-    '/payments/create-order': {
-      post: {
-        tags: ['Payments'],
-        summary: 'Create a Razorpay order for a booking',
-        description: 'Requires Razorpay credentials. Returns 503 PAYMENTS_DISABLED otherwise.',
-        responses: { '201': { description: 'Order created' }, '503': { description: 'Gateway not configured' } },
-      },
-    },
-    '/payments/verify': {
-      post: {
-        tags: ['Payments'],
-        summary: 'Verify a Razorpay payment signature',
-        description: 'Signature is verified server-side with HMAC-SHA256. Idempotent per order.',
-        responses: { '200': { description: 'Verified' }, '400': { description: 'Verification failed' } },
-      },
-    },
-    '/payments/webhook': {
-      post: {
-        tags: ['Payments'],
-        summary: 'Razorpay webhook',
-        description: 'Raw body, x-razorpay-signature verified, idempotent by event ID. Not for browser use.',
-        responses: { '200': { description: 'Processed or duplicate' }, '401': { description: 'Invalid signature' } },
-      },
-    },
     '/settings/public': {
       get: { tags: ['Content'], summary: 'Safe public website settings', responses: { '200': { description: 'Business, announcement, booking and integration flags' } } },
     },

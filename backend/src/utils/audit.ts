@@ -10,8 +10,6 @@ const SENSITIVE_KEYS = new Set([
   'token',
   'refreshToken',
   'accessToken',
-  'razorpaySignature',
-  'razorpay_signature',
   'secret',
 ]);
 

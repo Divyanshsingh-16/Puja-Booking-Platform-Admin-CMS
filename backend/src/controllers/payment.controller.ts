@@ -6,48 +6,8 @@ import { ApiError } from '../utils/ApiError';
 import { asyncHandler } from '../utils/asyncHandler';
 import { buildPaginationMeta, parsePagination, sendSuccess } from '../utils/apiResponse';
 import { recordAudit } from '../utils/audit';
+import { createRefund, rejectRefund } from '../services/payment.service';
 import { escapeHtml } from '../utils/escapeHtml';
-import {
-  createPaymentOrder,
-  createRefund,
-  handlePaymentWebhook,
-  processRefund,
-  rejectRefund,
-  verifyAndCapturePayment,
-} from '../services/payment.service';
-
-export const createOrderHandler = asyncHandler(async (req: Request, res: Response) => {
-  const { bookingId, mode, phone } = req.body as { bookingId: string; mode: 'advance' | 'full'; phone?: string };
-  const order = await createPaymentOrder({ bookingId, mode, phone, userId: req.user?.id });
-  sendSuccess(res, order, { status: 201, message: 'Payment order created' });
-});
-
-export const verifyPaymentHandler = asyncHandler(async (req: Request, res: Response) => {
-  const { razorpayOrderId, razorpayPaymentId, razorpaySignature } = req.body as {
-    razorpayOrderId: string;
-    razorpayPaymentId: string;
-    razorpaySignature: string;
-  };
-  const payment = await verifyAndCapturePayment({
-    razorpayOrderId,
-    razorpayPaymentId,
-    razorpaySignature,
-  });
-  sendSuccess(
-    res,
-    { paymentId: String(payment._id), status: payment.status, amount: payment.amount },
-    { message: 'Payment verified. Your booking is awaiting confirmation.' },
-  );
-});
-
-export const webhookHandler = asyncHandler(async (req: Request, res: Response) => {
-  const signature = req.headers['x-razorpay-signature'];
-  const eventId = req.headers['x-razorpay-event-id'];
-  if (typeof signature !== 'string') throw ApiError.unauthorized('Missing webhook signature');
-  const rawBody = Buffer.isBuffer(req.body) ? req.body : Buffer.from(JSON.stringify(req.body));
-  const result = await handlePaymentWebhook(rawBody, signature, typeof eventId === 'string' ? eventId : undefined);
-  res.status(200).json({ success: true, data: result });
-});
 
 /* --------------------------------- admin ---------------------------------- */
 
@@ -60,7 +20,6 @@ export const adminListPayments = asyncHandler(async (req: Request, res: Response
     Payment.find(filter)
       .populate('booking', 'bookingId status devotee.name')
       .populate('customer', 'name phone email')
-      .select('-razorpaySignature')
       .sort({ createdAt: -1 })
       .skip(skip)
       .limit(limit)
@@ -77,7 +36,7 @@ export const adminListRefunds = asyncHandler(async (req: Request, res: Response)
   const [items, total] = await Promise.all([
     Refund.find(filter)
       .populate('booking', 'bookingId devotee.name')
-      .populate('payment', 'amount razorpayPaymentId')
+      .populate('payment', 'amount receipt')
       .sort({ createdAt: -1 })
       .skip(skip)
       .limit(limit)
@@ -128,13 +87,6 @@ export const adminRejectRefund = asyncHandler(async (req: Request, res: Response
   sendSuccess(res, refund, { message: 'Refund rejected' });
 });
 
-export const adminProcessRefund = asyncHandler(async (req: Request, res: Response) => {
-  if (!req.user) throw ApiError.unauthorized();
-  const refund = await processRefund(String(req.params.id), req.user.id);
-  await recordAudit(req, { action: 'process', resource: 'refund', resourceId: String(refund._id) });
-  sendSuccess(res, refund, { message: 'Refund submitted to the payment provider' });
-});
-
 export const getReceipt = asyncHandler(async (req: Request, res: Response) => {
   const payment = await Payment.findById(req.params.id)
     .populate('booking', 'bookingId devotee pujaDate slotStartTime slotEndTime amount')
@@ -164,15 +116,16 @@ export const getReceipt = asyncHandler(async (req: Request, res: Response) => {
     ['Amount', `INR ${payment.amount}`],
     ['Payment mode', payment.mode],
     ['Status', payment.status],
-    ['Gateway payment ID', payment.razorpayPaymentId ?? '-'],
+    ['Method', payment.method || '-'],
+    ['Reference', payment.reference || '-'],
     ['Paid at', payment.paidAt ? new Date(payment.paidAt).toISOString() : '-'],
   ];
 
   const html = `<!doctype html><html><head><meta charset="utf-8"><title>Receipt ${escapeHtml(payment.receipt)}</title>
-<style>body{font-family:Georgia,serif;color:#30251F;background:#FFF9F0;padding:32px}main{max-width:640px;margin:0 auto;background:#fff;border:1px solid #E8D8BF;padding:32px}h1{color:#8F3028;font-size:24px}table{width:100%;border-collapse:collapse;margin-top:16px}td{padding:8px 0;border-bottom:1px solid #F3E7D2;font-size:14px}td:last-child{text-align:right}@media print{body{background:#fff;padding:0}}</style>
+<style>body{font-family:Georgia,serif;color:#2B1D12;background:#FAF6EF;padding:32px}main{max-width:640px;margin:0 auto;background:#FFFDF9;border:1px solid #E8DCC8;padding:32px}h1{color:#E66A12;font-size:24px}table{width:100%;border-collapse:collapse;margin-top:16px}td{padding:8px 0;border-bottom:1px solid #F3ECE0;font-size:14px}td:last-child{text-align:right}@media print{body{background:#fff;padding:0}}</style>
 </head><body><main><h1>Payment Receipt</h1><p>Pandit Ji Puja Services, Trimbakeshwar</p>
 <table>${rows.map(([label, value]) => `<tr><td>${escapeHtml(label)}</td><td>${escapeHtml(value)}</td></tr>`).join('')}</table>
-<p style="font-size:12px;color:#7a6a5c;margin-top:24px">This is a computer-generated receipt. Payment gateway references are authoritative.</p>
+<p style="font-size:12px;color:#6E5A49;margin-top:24px">This is a computer-generated receipt. Offline payment references are recorded by our team.</p>
 </main></body></html>`;
   res.setHeader('Content-Type', 'text/html; charset=utf-8');
   res.send(html);

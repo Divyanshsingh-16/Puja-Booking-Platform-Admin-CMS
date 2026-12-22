@@ -11,7 +11,6 @@ import { ApiError } from '../utils/ApiError';
 import { asyncHandler } from '../utils/asyncHandler';
 import { buildPaginationMeta, parsePagination, sendSuccess } from '../utils/apiResponse';
 import { recordAudit } from '../utils/audit';
-import { isPaymentsConfigured } from '../integrations/razorpay';
 import { isEmailConfigured } from '../integrations/email';
 import { isWhatsAppConfigured } from '../integrations/whatsapp';
 import { isCloudinaryConfigured } from '../integrations/cloudinary';
@@ -199,7 +198,6 @@ export const getPublicSettings = asyncHandler(async (_req: Request, res: Respons
       searchConsoleVerification: settings?.analytics?.searchConsoleVerification ?? '',
     },
     integrations: {
-      payments: isPaymentsConfigured(),
       email: isEmailConfigured(),
       whatsapp: isWhatsAppConfigured(),
     },
@@ -208,11 +206,6 @@ export const getPublicSettings = asyncHandler(async (_req: Request, res: Respons
 
 export const getIntegrationStatus = asyncHandler(async (_req: Request, res: Response) => {
   sendSuccess(res, {
-    razorpay: {
-      configured: isPaymentsConfigured(),
-      label: 'Razorpay payments',
-      envKeys: ['RAZORPAY_KEY_ID', 'RAZORPAY_KEY_SECRET', 'RAZORPAY_WEBHOOK_SECRET'],
-    },
     email: {
       configured: isEmailConfigured(),
       label: 'Email (Resend or SMTP)',

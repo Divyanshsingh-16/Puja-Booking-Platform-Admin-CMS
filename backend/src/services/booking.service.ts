@@ -11,7 +11,6 @@ import { Puja } from '../models/Puja';
 import { TimeSlot } from '../models/TimeSlot';
 import { WebsiteSettings } from '../models/WebsiteSettings';
 import { ApiError } from '../utils/ApiError';
-import { isPaymentsConfigured } from '../integrations/razorpay';
 import { moveSlot, releaseSlot, reserveSlot, toDayStart } from './availability.service';
 import { notifyBookingEvent } from './notification.service';
 import { calculatePricing, checkCoupon, type CouponLike } from './pricing.service';
@@ -163,8 +162,8 @@ export async function createBooking(input: CreateBookingInput, userId?: string) 
     throw error;
   }
 
-  const requiresOnlinePayment = isPaymentsConfigured() && pricing.totalAmount > 0 && !puja.priceOnRequest;
-  const initialStatus: BookingStatus = requiresOnlinePayment ? 'pending_payment' : 'pending_verification';
+  // No online gateway is integrated: every request awaits staff verification.
+  const initialStatus: BookingStatus = 'pending_verification';
 
   let booking;
   try {
@@ -305,14 +304,6 @@ export async function updateBookingStatus(
 
   const from = booking.status as BookingStatus;
   assertTransitionAllowed(from, status);
-
-  if (status === 'confirmed' && isPaymentsConfigured() && booking.amount.paidAmount < booking.amount.advanceAmount) {
-    throw ApiError.badRequest(
-      'The required advance payment has not been received yet',
-      undefined,
-      'PAYMENT_REQUIRED',
-    );
-  }
 
   if (!canHoldCapacity(status) && canHoldCapacity(from)) {
     await releaseBookingCapacity(String(booking._id));
@@ -470,28 +461,6 @@ export async function rejectReschedule(bookingId: string, actor: ActorInfo, note
     note,
     ...(actor.id ? { actor: actor.id } : {}),
     actorLabel: actor.label,
-  });
-  return booking;
-}
-
-/** Applies a verified payment to a booking. Called only after signature verification. */
-export async function applyPaymentToBooking(bookingId: string, amount: number, mode: 'advance' | 'full') {
-  const booking = await Booking.findById(bookingId);
-  if (!booking) throw ApiError.notFound('Booking not found');
-  booking.amount.paidAmount = Math.min(booking.amount.totalAmount, booking.amount.paidAmount + amount);
-  booking.amount.balanceAmount = Math.max(0, booking.amount.totalAmount - booking.amount.paidAmount);
-  booking.amount.paymentMode = mode;
-  booking.paymentStatus = booking.amount.balanceAmount <= 0 ? 'paid' : 'advance_paid';
-  if (['new', 'pending_payment'].includes(booking.status)) booking.status = 'pending_verification';
-  await booking.save();
-
-  await BookingHistory.create({
-    booking: booking._id,
-    action: 'payment_received',
-    fromStatus: 'pending_payment',
-    toStatus: booking.status,
-    note: `₹${amount} (${mode})`,
-    actorLabel: 'razorpay',
   });
   return booking;
 }

@@ -5,28 +5,21 @@ import {
   adminCreateRefund,
   adminListPayments,
   adminListRefunds,
-  adminProcessRefund,
   adminRejectRefund,
-  createOrderHandler,
   customerCreateRefund,
   getReceipt,
-  verifyPaymentHandler,
 } from '../controllers/payment.controller';
 import { optionalAuth, protect, requireAdmin, requirePermission } from '../middleware/auth';
 import { validate } from '../middleware/validate';
 import {
-  createOrderSchema,
   createRefundSchema,
   customerRefundRequestSchema,
   rejectRefundSchema,
-  verifyPaymentSchema,
 } from '../validators/payment.validators';
 
 export const paymentRouter = Router();
 
-// Customer flows
-paymentRouter.post('/create-order', optionalAuth, validate({ body: createOrderSchema }), createOrderHandler);
-paymentRouter.post('/verify', validate({ body: verifyPaymentSchema }), verifyPaymentHandler);
+// Customer flows (no online gateway is integrated)
 paymentRouter.get('/:id/receipt', optionalAuth, getReceipt);
 paymentRouter.post('/refunds/request', validate({ body: customerRefundRequestSchema }), customerCreateRefund);
 
@@ -55,11 +48,4 @@ paymentRouter.post(
   requirePermission(PERMISSIONS.PAYMENTS_WRITE),
   validate({ body: rejectRefundSchema }),
   adminRejectRefund,
-);
-paymentRouter.post(
-  '/refunds/admin/:id/process',
-  protect,
-  requireAdmin,
-  requirePermission(PERMISSIONS.PAYMENTS_WRITE),
-  adminProcessRefund,
 );

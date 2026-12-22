@@ -1,4 +1,3 @@
-import crypto from 'node:crypto';
 import type { Express } from 'express';
 import request from 'supertest';
 import { User } from '../src/models/User';
@@ -132,6 +131,4 @@ export function bookingPayload(fixture: Fixture, overrides: Record<string, unkno
   };
 }
 
-export function razorpaySignature(orderId: string, paymentId: string, secret: string): string {
-  return crypto.createHmac('sha256', secret).update(`${orderId}|${paymentId}`).digest('hex');
-}
+

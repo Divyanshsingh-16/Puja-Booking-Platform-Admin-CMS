@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { calculatePricing, checkCoupon, rupeesToPaise } from '../src/services/pricing.service';
+import { calculatePricing, checkCoupon } from '../src/services/pricing.service';
 
 describe('calculatePricing', () => {
   it('computes a percentage advance', () => {
@@ -94,12 +94,5 @@ describe('checkCoupon', () => {
     expect(
       checkCoupon({ discountType: 'percent', value: 10, validFrom: new Date('2026-12-01') }, now),
     ).toEqual({ valid: false, reason: 'not_started' });
-  });
-});
-
-describe('rupeesToPaise', () => {
-  it('converts rupees to integer paise', () => {
-    expect(rupeesToPaise(499.99)).toBe(49999);
-    expect(rupeesToPaise(1)).toBe(100);
   });
 });
