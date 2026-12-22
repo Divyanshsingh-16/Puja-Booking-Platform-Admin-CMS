@@ -22,9 +22,9 @@ cd frontend && npx playwright test
 
 | Suite | Files | Tests | Result |
 | --- | --- | --- | --- |
-| Backend unit + API (Vitest/Supertest) | 12 | 91 | ✅ passing |
-| Frontend unit (Vitest + React Testing Library) | 4 | 13 | ✅ passing |
-| End-to-end (Playwright, Chromium) | 3 | 12 | ✅ passing |
+| Backend unit + API (Vitest/Supertest) | 11 | 74 | ✅ passing |
+| Frontend unit (Vitest + React Testing Library) | 5 | 16 | ✅ passing |
+| End-to-end (Playwright, Chromium) | 3 | 14 | ✅ passing |
 | Backend typecheck / lint / build | - | - | ✅ |
 | Frontend typecheck / lint / production build | - | - | ✅ |
 
@@ -38,17 +38,17 @@ Prerequisites: a running MongoDB (the suite uses `mongodb://127.0.0.1:27017/pand
 
 Covered areas:
 
-- **Pricing** - advance/full calculations, coupon caps and minimums, negative input guards, rupee→paise.
+- **Booking IDs and uploads** - see below.
 - **Localization** - fallback and completeness helpers.
 - **Auth API** - registration, weak password rejection, duplicate email, login, wrong password, admin scope, `/me` protection, refresh rotation + revocation, password reset (dev token), generic unknown-email response.
 - **Puja API** - published-only public listing, search/category filters, slug detail, draft 404, admin CRUD + archive, invalid category, RBAC rejection, anonymous rejection.
 - **Muhurat calendar** - create date/slot → public calendar, duplicate date conflict, unpublished hidden, blocked date unavailable, bulk import, permission checks, query validation.
-- **Booking engine** - reservation counters, coupon usage, unsupported puja, unavailable/past dates, slot-full, **concurrent double-booking prevention**, guest lookup isolation, cancellation request history, status transition rules and capacity release, validation errors.
+- **Booking engine** - reservation counters, unsupported puja, unavailable/past dates, slot-full, **concurrent double-booking prevention**, guest lookup isolation, cancellation request history, status transition rules and capacity release, validation errors.
 - **Permissions matrix** - shared role map plus API enforcement for booking/content/finance roles and super admin.
 - **Uploads & IDs** - magic-byte validation (real PNG/JPEG/WebM accepted, disguised scripts rejected), oversized/unsupported uploads return a clear 400, booking ID format and 500-sample uniqueness.
 - **Security hardening** - production refuses default/short/equal JWT secrets; CORS does not reflect unknown origins; Helmet headers present and `x-powered-by` hidden; tokens for soft-deleted accounts are rejected.
-- **CMS safety** - `javascript:` URLs rejected for menus, announcements, map/social links and media; admins cannot set the `isVerified` flag on testimonials; public testimonials never expose booking/admin references; coupon and testimonial edit/delete regression coverage.
-- **Payment ledger & refunds** - receipt HTML is escaped, receipt access is limited to admins/owners, the ledger is admin-only, refunds require a captured payment, and approve/reject decisions are recorded. Removed gateway endpoints return 404.
+- **CMS safety** - `javascript:` URLs rejected for menus, announcements, map/social links and media; admins cannot set the `isVerified` flag on testimonials; public testimonials never expose booking/admin references; testimonial edit/delete regression coverage.
+- **Payment removal** - payment/refund/coupon API routes return 404, bookings are created with no payment fields or payment records, existing bookings remain accessible, public settings expose no payment data, and admins can confirm bookings without payment.
 
 ## Frontend tests
 
@@ -72,9 +72,9 @@ npx playwright test
 
 Specs:
 
-1. **public.spec.ts** - home hero/nav/footer, Hindi language switch, dark-theme toggle, puja listing → detail, Muhurat page, localized 404.
-2. **admin.spec.ts** - anonymous `/admin` redirect to sign-in, anonymous API 401, invalid credentials error, client-side validation, and switching the admin interface between English and Hindi.
-3. **booking.spec.ts** - the full journey: creates an isolated puja + Muhurat date + slot through the admin API, drives the five-step wizard (select puja → date/slot → devotee form → terms → submit), asserts a `PJ-YYYY-XXXXXX` booking ID, verifies the guest lookup, then cancels the booking as cleanup. It is skipped unless `E2E_ADMIN_EMAIL` and `E2E_ADMIN_PASSWORD` are set.
+1. **public.spec.ts** - home hero/nav/footer, Hindi language switch, dark-theme toggle, puja listing → detail, Muhurat page, localized 404, and no online payment UI in the booking flow.
+2. **admin.spec.ts** - anonymous `/admin` redirect to sign-in, anonymous API 401, invalid credentials error, client-side validation, switching the admin interface between English and Hindi, and no payment modules in the signed-in navigation.
+3. **booking.spec.ts** - the full journey: creates an isolated puja + Muhurat date + slot through the admin API, drives the four-step wizard (select puja → date/slot → devotee form → terms → submit), asserts a `PJ-YYYY-XXXXXX` booking ID, verifies the guest lookup, then cancels the booking as cleanup. It is skipped unless `E2E_ADMIN_EMAIL` and `E2E_ADMIN_PASSWORD` are set.
 
 > E2E runs against the development database and creates records. Use a dedicated database (separate `MONGODB_URI` + API port) for CI. The dev servers must be started with that DB and the admin seeded there.
 

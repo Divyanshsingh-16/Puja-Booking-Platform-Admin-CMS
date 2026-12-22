@@ -8,7 +8,7 @@ This guide prepares a production deployment. Every integration stays disabled un
 - [ ] Pandit Ji's verified profile, qualifications and photographs supplied.
 - [ ] Puja catalogue reviewed; prices and advance amounts set by the owner.
 - [ ] Verified Muhurat dates and time slots entered (never generated).
-- [ ] Legal pages (privacy, terms, cancellation, refund) reviewed by the owner/legal counsel.
+- [ ] Legal pages (privacy, terms, cancellation policy) reviewed by the owner/legal counsel.
 - [ ] Hindi UI copy reviewed by a native speaker.
 - [ ] Email sender domain verified (SPF/DKIM) with Resend or SMTP.
 - [ ] WhatsApp templates approved by Meta.
@@ -118,12 +118,13 @@ Alternatively self-host with `next start -p 3000` behind a reverse proxy.
 - **Recommended topology:** serve the site and API from the same registrable domain (e.g. `www.example.com` + `api.example.com`) over HTTPS. If they are truly cross-site, cookie settings in `auth.controller.ts` must be adjusted (`sameSite: 'none'`, `secure: true`) and CORS must list the exact origin with credentials.
 - Test sign-in, refresh and logout in a private window after deployment.
 
-## 8. Payments (offline)
+## 8. Payments
 
-No online payment gateway is integrated. Devotees submit bookings and the team coordinates payment (cash/UPI/bank transfer) directly. The admin panel keeps a payment ledger and refund decision records.
+The platform does not process money. Devotees submit booking enquiries and arrange payment directly with Pandit Ji via WhatsApp/phone.
 
-- Ensure the business has a clear offline collection and refund process before launch.
-- Staff with the finance role record payments/refunds in the admin console.
+- Publish a clear offline payment policy (accepted methods, who to contact) on the contact page and legal pages.
+- Do not add card or bank details to the site.
+- Staff manage bookings in the admin console; no payment state is stored.
 - If an online gateway is added later, it must be implemented as a new, separately reviewed feature - do not store card data.
 
 ## 9. Email

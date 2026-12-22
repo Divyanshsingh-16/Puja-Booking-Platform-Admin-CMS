@@ -103,7 +103,7 @@ The seed is idempotent and creates:
 - header/footer/legal menus,
 - placeholder legal pages.
 
-It deliberately creates **no Muhurat dates, testimonials, gallery items or payments**.
+It deliberately creates **no Muhurat dates, testimonials or gallery items**.
 
 ## 6. Run
 

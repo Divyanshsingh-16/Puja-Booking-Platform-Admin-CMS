@@ -24,16 +24,16 @@
 - Express bootstrap with middleware order, raw-body webhook, centralized errors, response envelope, rate limiting.
 - 25 Mongoose models with indexes, soft deletion, bilingual fields.
 - JWT auth with refresh rotation, bcrypt hashing, password reset, RBAC (5 staff roles).
-- Full REST surface: auth, pujas/categories, calendar/Muhurat/time slots, bookings, payments/refunds, blogs, gallery, FAQs, pages, menus, testimonials, coupons, enquiries, notifications, settings, reports, customers, admin users, roles/permissions, audit logs, uploads.
+- Full REST surface: auth, pujas/categories, calendar/Muhurat/time slots, bookings, blogs, gallery, FAQs, pages, menus, testimonials, enquiries, notifications, settings, reports, customers, admin users, roles/permissions, audit logs, uploads.
 - OpenAPI spec + Swagger UI (`/api/v1/docs`).
-- Admin console: guarded shell, dashboard charts, booking list/detail with workflow, generic CRUD screens for 13 CMS resources, customers, payments, refunds with gateway processing, coupons, blogs, gallery, testimonials moderation, pages, menus editor, media upload, notifications, reports, audit logs, admin users, roles, settings with integration status.
+- Admin console: guarded shell, dashboard charts, booking list/detail with workflow, generic CRUD screens for the CMS resources, customers, blogs, gallery, testimonials moderation, pages, menus editor, media upload, notifications, booking reports, audit logs, admin users, roles, settings with integration status.
 
 ### Phase 6 - Booking engine
-- Five-step wizard with puja/date/slot preselect, server-recomputed pricing, coupons, devotee form (RHF + Zod), review/terms and booking submission.
+- Four-step wizard with puja/date/slot preselect, devotee form (RHF + Zod), review/terms and booking submission.
 - Atomic slot/day reservation (concurrency tested), capacity release on terminal statuses, reschedule move, unique booking IDs.
 
-### Phase 7 - Payments & notifications
-- Offline payment ledger, refund request/approval records and printable receipts (no online payment gateway).
+### Phase 7 - Contact & notifications
+- Direct-contact booking model: no payment processing, ledger or refunds. Devotees arrange payment with Pandit Ji via WhatsApp/phone.
 - Bilingual notification templates and outbox for email/WhatsApp; provider-absent messages are `skipped`, never simulated. Reminder job included.
 
 ### Phase 8 - Quality
@@ -48,14 +48,14 @@
 | --- | --- |
 | `npm run typecheck` (all workspaces) | ✅ |
 | `npm run lint` (backend + frontend) | ✅ |
-| Backend tests | ✅ 96/96 |
-| Frontend tests | ✅ 13/13 |
-| Playwright E2E | ✅ 12/12 |
+| Backend tests | ✅ 74/74 |
+| Frontend tests | ✅ 16/16 |
+| Playwright E2E | ✅ 14/14 |
 | `npm run build` (shared + backend + frontend) | ✅ |
 
 ## Production-readiness audit (2026-12-20)
 
-A full audit of auth, RBAC, booking capacity, payments, validation, uploads, i18n, admin/customer workflows, database consistency and deployment configuration was performed. Genuine issues found and fixed (each with regression tests where meaningful):
+A full audit of auth, RBAC, booking capacity, validation, uploads, i18n, admin/customer workflows, database consistency and deployment configuration was performed. Genuine issues found and fixed (each with regression tests where meaningful):
 
 ### Security
 1. **Production JWT secrets** - the API could boot in production with the known development secrets. It now refuses to start unless access/refresh secrets are unique, ≥32 characters and different from each other (`assertSecureProductionEnv`).
@@ -68,13 +68,11 @@ A full audit of auth, RBAC, booking capacity, payments, validation, uploads, i18
 8. **Seed guard** - seeding refuses a production database with a default admin password.
 
 ### Functional / data consistency
-9. **Coupon per-user limit** - `perUserLimit` existed in the schema but was ignored. It is now enforced against a customer's live bookings.
-10. **Double capacity release** - concurrent cancellations could decrement the slot/day counters twice. The release is claimed atomically, and refunded bookings now release capacity too (previously a refunded booking could leak a seat forever).
-11. **Soft-deleted Muhurat dates** - they blocked recreating the same date and were silently updated by bulk import. Duplicate checks now ignore deleted entries.
-12. **Generic CRUD soft-delete** - testimonial, coupon and enquiry admin edit/delete were broken (they have no `isDeleted` field). These resources now use hard-delete semantics in the generic controller.
-13. **Upload errors** - Multer errors (file too large) returned 500; they now return 400 with a clear message.
-14. **ICU message crashes** - the booking wizard and Muhurat calendar called `t()` on strings containing `{count}`/`{bookingId}` instead of raw strings. Fixed.
-15. **Payment receipts** - devotee-controlled values were interpolated into receipt HTML; all values are now escaped.
+9. **Double capacity release** - concurrent cancellations could decrement the slot/day counters twice. The release is now claimed atomically.
+10. **Soft-deleted Muhurat dates** - they blocked recreating the same date and were silently updated by bulk import. Duplicate checks now ignore deleted entries.
+11. **Generic CRUD soft-delete** - testimonial and enquiry admin edit/delete were broken (they have no `isDeleted` field). These resources now use hard-delete semantics in the generic controller.
+12. **Upload errors** - Multer errors (file too large) returned 500; they now return 400 with a clear message.
+13. **ICU message crashes** - the booking wizard and Muhurat calendar called `t()` on strings containing `{count}`/`{bookingId}` instead of raw strings. Fixed.
 
 ### Verified during the audit
 - Translation key parity: **0 missing keys** between EN/HI for both public and admin bundles.
@@ -83,14 +81,14 @@ A full audit of auth, RBAC, booking capacity, payments, validation, uploads, i18
 - Every public route returns 200 in both locales (trailing-slash redirects excepted) with no missing-message errors.
 - All 25 admin routes render in Hindi without console/runtime errors.
 
-## Payment gateway removal (2026-12-22)
+## Complete payment functionality removal (2026-12-22)
 
-The online payment gateway was removed from the entire platform at the client's request:
+At the client's request the platform now operates on a booking-enquiry and direct-contact model. All online payment and money-tracking functionality was removed:
 
-- Removed the gateway SDK dependency, wrapper, order/verify APIs, webhook endpoint and idempotency ledger, refund processing, signature helpers, environment variables, frontend checkout code and gateway-specific tests/docs.
-- **Booking workflow preserved:** devotees still select a puja, Muhurat date and slot, enter their details and submit. Bookings start as `pending_verification` and are managed by staff exactly as before.
-- **Generic payment ledger and refund records kept** (no gateway fields). Money is collected and refunded offline; the platform records decisions and receipts only.
-- **No destructive migration was run.** The development database contained 0 payment/refund/webhook documents. Any legacy documents in another environment keep their raw fields in MongoDB; Mongoose ignores unknown fields.
+- **Removed:** the payment gateway dependency and integration, order/verification APIs, webhook endpoint, payment and refund models, payment ledger, refund request/approval/processing, coupon engine, payment/coupon admin pages, revenue dashboard cards and charts, payment columns/filters/statuses, printable receipts, payment and refund notification templates, payment/refund environment variables, and all payment-related tests and documentation.
+- **Booking workflow preserved:** devotees select a puja, Muhurat date and slot, enter their details and submit. Bookings start as `pending_verification`; staff view, update, approve, reject and reschedule them. Capacity reservation and release are unchanged (concurrency-tested).
+- **Contact options preserved:** WhatsApp and phone links remain on the website so devotees can discuss payment and arrangements with Pandit Ji.
+- **No destructive migration was run.** The development database contained 0 payment/refund/webhook documents. Existing booking and devotee records are untouched; any legacy gateway documents in another MongoDB environment keep their raw fields and are simply no longer read by the application.
 - No replacement payment gateway was introduced.
 
 ## Definition of done
@@ -108,7 +106,7 @@ The online payment gateway was removed from the entire platform at the client's 
 | Customer dashboard | ✅ |
 | Admin dashboard | ✅ |
 | Roles & permissions | ✅ backend-enforced |
-| Online payment gateway | ➖ removed at the client's request; offline payment coordination only |
+| Online payment / money tracking | ➖ removed at the client's request; direct-contact booking model |
 | Email integration configurable | 🟡 configurable; real delivery untested without credentials |
 | WhatsApp integration configurable | 🟡 configurable; templates need Meta approval |
 | CMS / gallery / blog | ✅ |
@@ -132,14 +130,14 @@ Legend: ✅ done · 🟡 done but needs external credentials or human review · 
 8. **Google Maps** - place links open correctly when configured; an embedded map is not implemented.
 9. **Customer detail screen** - admin customers are list/search only (API supports detail).
 10. **Multi-Pandit / multi-location** - architecture keeps references extensible; no tenant scoping yet.
-11. **Offline payments** - collection and refund settlement happen outside the platform; staff must reconcile them with bank/UPI records.
+11. **Payment handling** - arranged directly between devotee and Pandit Ji (cash/UPI); the platform processes and records nothing, so external records must be kept.
 12. **Session hardening** - access token in `localStorage` and one refresh session per user; revisit for multi-device support and stricter XSS controls (CSP).
 13. **Rate limiter** - in-memory store; use a shared store when running multiple API instances.
 
 ## Next implementation steps
 
 1. Import real business settings, puja content, images and verified Muhurat dates via the admin panel.
-2. Define the offline payment/refund procedure and train staff on the ledger.
+2. Define the direct payment procedure with Pandit Ji and train staff to keep external records.
 3. Configure Resend + WhatsApp templates and confirm delivery states.
 4. Configure Cloudinary and re-test media uploads.
 5. Native Hindi copy review and legal policy review.

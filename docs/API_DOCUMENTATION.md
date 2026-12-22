@@ -48,7 +48,7 @@ List endpoints accept `page`, `limit` (max 100) and endpoint-specific filters (`
 
 ### Common error codes
 
-`VALIDATION_ERROR`, `UNAUTHORIZED`, `TOKEN_INVALID`, `FORBIDDEN`, `NOT_FOUND`, `CONFLICT`, `SLUG_TAKEN`, `EMAIL_TAKEN`, `SLOT_FULL`, `DATE_FULL`, `DATE_HAS_BOOKINGS`, `SLOT_HAS_BOOKINGS`, `INVALID_STATUS_TRANSITION`, `PAYMENT_REQUIRED`, `PAYMENTS_DISABLED`, `PAYMENT_VERIFICATION_FAILED`, `ALREADY_PAID`, `NOTHING_DUE`, `WEBHOOK_SIGNATURE_INVALID`, `RATE_LIMITED`, `MEDIA_STORAGE_NOT_CONFIGURED`, `INTERNAL_ERROR`.
+`VALIDATION_ERROR`, `UNAUTHORIZED`, `TOKEN_INVALID`, `FORBIDDEN`, `NOT_FOUND`, `CONFLICT`, `SLUG_TAKEN`, `EMAIL_TAKEN`, `SLOT_FULL`, `DATE_FULL`, `DATE_HAS_BOOKINGS`, `SLOT_HAS_BOOKINGS`, `INVALID_STATUS_TRANSITION`, `RATE_LIMITED`, `MEDIA_STORAGE_NOT_CONFIGURED`, `INTERNAL_ERROR`.
 
 ---
 
@@ -107,11 +107,11 @@ Legend: **Public** = no auth, **Customer** = any signed-in user, **Admin** = sta
 | POST | `/bookings` | Public (optional auth) | Create booking; atomically reserves capacity |
 | POST | `/bookings/lookup` | Public | `{ bookingId, phone }` → sanitized booking |
 | GET | `/bookings/my` | Customer | Own bookings |
-| GET | `/bookings/my/:id` | Customer | Own booking + paid payment summaries |
+| GET | `/bookings/my/:id` | Customer | Own booking detail |
 | POST | `/bookings/:id/cancel-request` | Public | `{ phone, reason }` |
 | POST | `/bookings/:id/reschedule-request` | Public | `{ phone, reason, requestedDate?, requestedTimeSlot? }` |
-| GET | `/bookings/admin/all` | Admin (`bookings:read`) | Filters: search, status, paymentStatus, puja, from, to |
-| GET | `/bookings/admin/:id` | Admin (`bookings:read`) | Booking + history + payments |
+| GET | `/bookings/admin/all` | Admin (`bookings:read`) | Filters: search, status, puja, from, to |
+| GET | `/bookings/admin/:id` | Admin (`bookings:read`) | Booking + history |
 | PATCH | `/bookings/admin/:id/status` | Admin (`bookings:write`) | `{ status, note? }` - transitions validated |
 | PATCH | `/bookings/admin/:id/notes` | Admin (`bookings:write`) | Internal notes |
 | POST | `/bookings/admin/:id/reschedule/approve` | Admin (`bookings:write`) | `{ timeSlotId, note? }` |
@@ -127,8 +127,6 @@ Content-Type: application/json
   "pujaId": "66a1…",
   "muhuratDateId": "66a2…",
   "timeSlotId": "66a3…",
-  "paymentMode": "advance",
-  "couponCode": "PUJA10",
   "termsAccepted": true,
   "devotee": {
     "name": "Ramesh Sharma",
@@ -146,23 +144,11 @@ Content-Type: application/json
 }
 ```
 
-`201` returns the created booking with `status: "pending_verification"` - never `confirmed`. Online payment is not required; our team coordinates payment offline. A `409 SLOT_FULL`/`DATE_FULL` means capacity was taken by a concurrent request.
+`201` returns the created booking with `status: "pending_verification"` - never `confirmed`. No payment is collected online; devotees contact Pandit Ji via WhatsApp/phone to arrange payment. A `409 SLOT_FULL`/`DATE_FULL` means capacity was taken by a concurrent request.
 
-### Payments & refunds
+### Payments
 
-No online payment gateway is integrated. The payment ledger and refund decisions are managed by staff; money is collected/settled outside the platform (cash, UPI, bank transfer).
-
-| Method | Path | Access | Description |
-| --- | --- | --- | --- |
-| GET | `/payments/:id/receipt` | Admin / owner / `?phone=` | Printable HTML receipt |
-| POST | `/payments/refunds/request` | Public | `{ bookingId, phone, amount, reason }` |
-| GET | `/payments/admin/all` | Admin (`payments:read`) | Recorded payment list |
-| GET | `/payments/refunds/admin/all` | Admin (`payments:read`) | Refund list |
-| POST | `/payments/refunds/admin` | Admin (`payments:write`) | Create refund record |
-| POST | `/payments/refunds/admin/:id/approve` | Admin (`payments:write`) | Approve |
-| POST | `/payments/refunds/admin/:id/reject` | Admin (`payments:write`) | `{ reason }` |
-
-There is no webhook endpoint and no API that moves money.
+There are no payment APIs. The platform does not process, record or track money, and there is no webhook endpoint. Payment is discussed directly with Pandit Ji via WhatsApp or phone.
 
 ### Content
 
@@ -175,7 +161,6 @@ There is no webhook endpoint and no API that moves money.
 | `/pages` | `GET /:slug` | CRUD |
 | `/menus` | `GET /:location` | `PUT /:location` |
 | `/testimonials` | `GET /`, `POST /` | `GET /admin/all`, `PATCH /admin/:id/moderate`, `PATCH/DELETE /admin/:id` |
-| `/coupons` | `POST /validate` | CRUD |
 | `/enquiries` | `POST /` | `GET /admin/all`, `PATCH/DELETE /admin/:id` |
 | `/notifications` | - | `GET /` (`content:read`) |
 | `/uploads` | - | `POST /` multipart `file` (`content:write`) |
@@ -193,7 +178,6 @@ There is no webhook endpoint and no API that moves money.
 | GET/PUT | `/settings` | Admin (`settings:read/write`) | Website settings |
 | GET | `/settings/integrations` | Admin (`settings:read`) | Configured/not-configured flags (no secrets) |
 | GET | `/reports/dashboard` | Admin (`reports:read`) | Summary, recent items, chart series |
-| GET | `/reports/revenue?from=&to=` | Admin (`reports:read`) | Payment/refund/puja revenue breakdown |
 | GET | `/customers` | Admin (`customers:read`) | Searchable customer list |
 | GET/PATCH | `/customers/:id` | Admin (`customers:read/write`) | Detail with bookings / editable notes |
 | GET | `/health` | Public | Liveness |
@@ -203,23 +187,21 @@ There is no webhook endpoint and no API that moves money.
 
 ## Role permission matrix
 
-| Permission | Super admin | Booking mgr | Content mgr | Calendar mgr | Finance mgr |
-| --- | :-: | :-: | :-: | :-: | :-: |
-| bookings:read / write | ✓ | ✓ | | read | read |
-| customers:read / write | ✓ | ✓ | | | read |
-| pujas:read / write | ✓ | read | ✓ | read | |
-| calendar:read / write | ✓ | read | | ✓ | |
-| content:read / write | ✓ | | ✓ | | |
-| payments:read / write | ✓ | | | | ✓ |
-| reports:read | ✓ | ✓ | | | ✓ |
-| settings:read / write | ✓ | | | | |
-| admins:manage | ✓ | | | | |
-| audit:read | ✓ | | | | |
+| Permission | Super admin | Booking mgr | Content mgr | Calendar mgr |
+| --- | :-: | :-: | :-: | :-: |
+| bookings:read / write | ✓ | ✓ | | read |
+| customers:read / write | ✓ | ✓ | | |
+| pujas:read / write | ✓ | read | ✓ | read |
+| calendar:read / write | ✓ | read | | ✓ |
+| content:read / write | ✓ | | ✓ | |
+| reports:read | ✓ | ✓ | | |
+| settings:read / write | ✓ | | | |
+| admins:manage | ✓ | | | |
+| audit:read | ✓ | | | |
 
 The matrix lives in `shared/src/index.ts` and is enforced by backend middleware.
 
 ## Privacy notes
 
 - Public endpoints never expose customer emails/phones except through the booking-owner lookup (booking ID **and** phone required).
-- Admin notes, payment signatures and internal history are never returned by public APIs.
-- Receipts are accessible to admins, booking owners, or a caller who knows the booking phone number.
+- Admin notes and internal history are never returned by public APIs.

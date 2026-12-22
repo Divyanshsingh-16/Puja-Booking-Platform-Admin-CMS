@@ -67,10 +67,7 @@ Indexes: partial unique `date` where `isDeleted: false`; `{isPublished, date}`.
 | puja / muhuratDate / timeSlot | refs | required |
 | pujaDate, slotStartTime, slotEndTime | date / string | denormalized for queries and display |
 | devotee | embedded | name, email, phone, address, gotra, numberOfDevotees, requirements, instructions, locale |
-| amount | embedded | pujaPrice, couponDiscount, totalAmount, advanceAmount, paidAmount, balanceAmount, paymentMode, currency |
-| coupon | ref | optional |
 | status | enum | 10 statuses (see architecture doc) |
-| paymentStatus | enum | `unpaid`, `advance_paid`, `paid`, `failed`, `refund_pending`, `refunded` |
 | adminNotes | string | internal only |
 | cancelReason | bilingual | |
 | rescheduleRequest | embedded | requestedDate, requestedTimeSlot, reason, requestedAt, status |
@@ -84,26 +81,13 @@ Immutable timeline per booking: `booking` (ref), `action`, `fromStatus`, `toStat
 
 ---
 
-## Payments
-
-### `payments`
-`booking`/`customer` refs, `amount`, `currency`, `mode` (`advance`/`full`), free-form `provider` (e.g. `manual`, `cash`), `reference`, `receipt`, `status`, `method`, `failureReason`, `refundedAmount`, `notes`, `paidAt`. No gateway fields or indexes.
-
-### `refunds`
-`payment`/`booking` refs, `amount`, `reason`, status (`requested`, `approved`, `rejected`, `processing`, `processed`, `failed`), `externalReference`, `processedBy`, `processedAt`, `failureReason`, `requestedByCustomer`.
-
-### `coupons`
-`code` (unique uppercase), bilingual `description`, `discountType` (`percent`/`fixed`), `value`, `maxDiscount`, `minAmount`, `usageLimit`, `usedCount`, `perUserLimit`, `validFrom`, `validTo`, `isActive`.
-
----
-
 ## CMS & communication
 
 ### `pujacategories`
 Bilingual `name`/`description`, unique `slug`, `image`, `sortOrder`, `isActive`, soft delete.
 
 ### `pujas`
-Bilingual `name`, `shortDescription`, `description`, `significance`, `preparation`, arrays of `benefits`, `vidhi`, `samagri`, FAQs; unique `slug`; `category` ref; `durationMinutes`; `price`, `advanceAmount`, `priceOnRequest`; `featuredImage`, `gallery`; `seo`; `isFeatured`, `isPublished`, `sortOrder`; soft delete. Text index on English/Hindi names and short descriptions.
+Bilingual `name`, `shortDescription`, `description`, `significance`, `preparation`, arrays of `benefits`, `vidhi`, `samagri`, FAQs; unique `slug`; `category` ref; `durationMinutes`; `price`, `priceOnRequest`; `featuredImage`, `gallery`; `seo`; `isFeatured`, `isPublished`, `sortOrder`; soft delete. Text index on English/Hindi names and short descriptions.
 
 ### `blogcategories` / `blogs`
 Blog categories: bilingual name, unique slug, description, `isActive`, soft delete. Blogs: bilingual title/excerpt/content, unique slug, category ref, author name/ref, tags, SEO, publish flags, `publishedAt`, reading minutes, soft delete.
@@ -130,7 +114,7 @@ Contact submissions: `name`, `email`, `phone`, `subject`, `message`, `locale`, `
 Outbox: `channel` (`email`/`whatsapp`/`in_app`), `event`, `recipient`, customer/booking/user refs, `locale`, bilingual subject/body, `status` (`queued`/`sent`/`failed`/`skipped`), `providerMessageId`, `error`, timestamps.
 
 ### `websitesettings`
-Singleton (`key: 'site'`): business identity and social links, announcement bar, booking rules (advance %, guest checkout, approval, max devotees, cancellation policy), analytics IDs. All business values are placeholders until supplied.
+Singleton (`key: 'site'`): business identity and social links, announcement bar, booking rules (guest checkout, approval, max devotees, cancellation policy), analytics IDs. All business values are placeholders until supplied.
 
 ### `auditlogs`
 `actorId`/`actorEmail`, `action`, `resource`, `resourceId`, redacted `before`/`after`, `ip`, `userAgent`, `createdAt`. No `updatedAt` (append-only).
@@ -142,9 +126,7 @@ Singleton (`key: 'site'`): business identity and social links, announcement bar,
 ```
 User 1─n Customer 1─n Booking n─1 Puja n─1 PujaCategory
                      │           ├─1 MuhuratDate 1─n TimeSlot
-                     │           ├─1 Coupon
                      │           ├─n BookingHistory
-                     │           ├─n Payment 1─n Refund
                      │           └─n Notification
 Blog n─1 BlogCategory      Page      Menu      FAQ      Gallery
 AuditLog ─► User (actor)
@@ -152,4 +134,4 @@ AuditLog ─► User (actor)
 
 ## Development data
 
-The seed script creates roles, permissions, one admin, puja categories, sample price-on-request pujas, menus and placeholder legal pages. It intentionally creates **no** Muhurat dates, testimonials, gallery items or payments - those require real, verified input.
+The seed script creates roles, permissions, one admin, puja categories, sample price-on-request pujas, menus and placeholder legal pages. It intentionally creates **no** Muhurat dates, testimonials or gallery items - those require real, verified input.

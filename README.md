@@ -15,25 +15,26 @@ A premium, bilingual (English / Hindi) website, puja booking engine, customer da
 - SEO: localized metadata, canonical URLs, hreflang alternates, Open Graph, JSON-LD (breadcrumbs, articles), sitemap-friendly routes.
 
 **Booking engine**
-- Five-step booking flow (puja → date & slot → devotee details → review → payment).
+- No online payment collection: the website records booking enquiries and devotees contact Pandit Ji directly to arrange payment.
+- Four-step booking flow (puja → date & slot → devotee details → review & submit).
 - Capacity-safe reservations using atomic MongoDB updates (no double booking under concurrency).
-- Guest checkout or signed-in checkout, unique booking IDs, status tracking by booking ID + phone.
-- Booking is **never** auto-confirmed: it moves to `pending_verification` / `pending_payment` first.
+- Guest or signed-in booking, unique booking IDs, status tracking by booking ID + phone.
+- Booking is **never** auto-confirmed: it starts as `pending_verification` and is managed by staff.
 
 **Customer account**
-- My bookings, booking detail, cancellation/reschedule requests, payment history, printable receipts, profile and password change.
+- My bookings, booking detail, cancellation/reschedule requests, profile and password change.
 
 **Admin CMS (`/admin`, English & Hindi UI)**
 - JWT + role/permission protected shell with refresh-token rotation.
-- Dashboard with booking/revenue charts and recent activity.
+- Dashboard with booking charts and recent activity.
 - Booking management with status workflow, internal notes, reschedule approval, history timeline.
-- CRUD modules for pujas, categories, Muhurat dates, time slots, blogs, gallery, FAQs, pages, menus, coupons, testimonials, enquiries and staff users.
-- Payments & refunds, reports, audit logs, settings and integration status, media uploads.
+- CRUD modules for pujas, categories, Muhurat dates, time slots, blogs, gallery, FAQs, pages, menus, testimonials, enquiries and staff users.
+- Booking reports, audit logs, settings and integration status, media uploads.
 
 **Backend (Express + MongoDB)**
 - REST API under `/api/v1`, Zod validation, consistent envelopes, centralized errors, rate limits, Helmet, CORS allow-list.
 - RBAC enforced server-side for every protected action.
-- Offline payment ledger and a refund request/approval workflow (no online payment gateway is integrated).
+- Enquiry-based booking model: no online payment collection. Devotees contact Pandit Ji via WhatsApp/phone to arrange payment and details.
 - Email / WhatsApp notification outbox that is marked `skipped` (never fake-sent) when credentials are absent.
 - OpenAPI spec at `/api/v1/openapi.json` with Swagger UI at `/api/v1/docs`.
 
@@ -153,6 +154,6 @@ npm run dev
 - **Testimonials and gallery media** - none are fabricated. Sections show empty states until real content is added.
 - **Hindi UI copy** - authored for this build and should be reviewed by a native speaker before launch. CMS content is never machine-translated automatically.
 - **Legal policies** - placeholder text that must be reviewed by the business owner/legal counsel.
-- **Payment/email/WhatsApp delivery** - only claimed when credentials are configured and tested.
+- **Email/WhatsApp delivery** - only claimed when credentials are configured and tested.
 
 No astrology service in this repository provides guaranteed religious, spiritual, legal or medical outcomes.

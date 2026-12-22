@@ -7,7 +7,7 @@ The platform is a three-workspace monorepo:
 | Workspace | Package | Responsibility |
 | --- | --- | --- |
 | `frontend/` | `@pandit/frontend` | Next.js App Router: bilingual public site, booking wizard, customer account, English admin console |
-| `backend/` | `@pandit/backend` | Express REST API, MongoDB persistence, auth/RBAC, booking engine, payments, notifications |
+| `backend/` | `@pandit/backend` | Express REST API, MongoDB persistence, auth/RBAC, booking engine, notifications |
 | `shared/` | `@pandit/shared` | Types, permission matrix, bilingual helpers, booking status constants shared by both apps |
 
 `shared` compiles to `dist/` with TypeScript and is consumed as a workspace dependency. Root scripts build it before the apps.
@@ -18,7 +18,7 @@ Browser ──► Next.js (3000) ──► Express API (4000) ──► MongoDB
                                       ├──► Resend/SMTP (email)
                                       ├──► WhatsApp Business Platform
                                       └──► Cloudinary (media)
-Offline payments (cash/UPI) are coordinated by staff in the admin console.
+Payment is arranged directly with Pandit Ji via WhatsApp or phone - the platform never processes money.
 ```
 
 ## 2. Frontend architecture
@@ -70,7 +70,7 @@ routes/        HTTP wiring, middleware chains
 middleware/    auth, RBAC, validation, rate limits, error handling
 validators/    Zod request schemas (body/query/params)
 controllers/   request/response orchestration
-services/      business rules (pricing, availability, booking, payments, notifications)
+services/      business rules (availability, booking, notifications)
 models/        Mongoose schemas, indexes, soft deletion
 integrations/  email, WhatsApp, Cloudinary
 jobs/          reminder scheduler
@@ -126,23 +126,24 @@ If booking creation fails afterwards, both counters are decremented. Two simulta
 ```
 new ─► pending_verification ─► confirmed ─► completed
  │            │                   │
- │            ├─► rejected        ├─► cancelled ─► refund_pending ─► refunded
- └─► pending_payment ─► confirmed └─► reschedule_requested ─► confirmed
+ │            ├─► rejected        ├─► cancelled
+ │            └─► cancelled        └─► reschedule_requested ─► confirmed
 ```
 
 - A booking is **never** confirmed automatically.
-- `confirmed` is set by staff after verifying the devotee and the offline payment arrangement (no online gateway is integrated).
+- `confirmed` is set by staff after reviewing the enquiry and contacting the devotee.
 - Capacity is released exactly once when a capacity-holding booking moves to a terminal status (`capacityReleased` flag).
 - Reschedule approval reserves the new slot/date first, then releases the old one.
 
-## 5. Payments (offline)
+## 5. Payments
 
-No online payment gateway is integrated. The platform records bookings and the intended payment mode; staff coordinate collection (cash/UPI/bank transfer) directly.
+The platform does **not** process, record or track money. There is no payment gateway, payment ledger, refund workflow or revenue reporting.
 
-- The `Payment` ledger stores manual entries (provider, method, reference, receipt) without any gateway fields or card data.
-- Refund requests are recorded and approved/rejected by staff. Money movement happens outside the platform, so an approved refund is a decision record, not proof of transfer.
-- Receipts are printable HTML generated from the ledger and are access-controlled (admin, booking owner or booking phone).
-- If an online gateway is introduced later, it should be a new, separately reviewed feature.
+- A booking is an enquiry: puja, Muhurat date/slot and devotee details.
+- Devotees discuss payment and further arrangements with Pandit Ji directly via WhatsApp or phone.
+- Staff confirm or manage the booking in the admin console; no payment state is attached to it.
+- Card/bank data never reaches the application.
+- Any future online payment feature would need a separate, reviewed design.
 
 ## 6. Notifications
 
@@ -162,7 +163,7 @@ Bookings never fail because a notification failed. A reminder job sends one remi
 - **Validation:** every write endpoint validates with Zod and strips unknown fields.
 - **Rate limits:** global, auth and enquiry-specific limiter.
 - **Uploads:** MIME allow-list, 8 MB cap, and magic-byte verification before storage.
-- **Audit:** sensitive admin actions (CRUD, status changes, refunds, settings) are written to `AuditLog` with redacted snapshots.
+- **Audit:** sensitive admin actions (CRUD, status changes, settings) are written to `AuditLog` with redacted snapshots.
 - **Secrets:** environment variables only; `.env*` is git-ignored; the settings API returns only boolean integration flags.
 
 ## 8. Extensibility for multiple Pandits / locations
